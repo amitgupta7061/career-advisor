@@ -1,17 +1,17 @@
 const GeminiProvider = require("./geminiProvider");
-const GroqProvider = require("./groqProvider");
+const OpenRouterProvider = require("./openRouterProvider");
 const { generateHeuristicRoadmap } = require("./roadmapPromptBuilder");
 
 class AIManager {
   constructor() {
-    const timeoutMs = Number(process.env.AI_REQUEST_TIMEOUT_MS) || 15000;
+    const timeoutMs = Number(process.env.AI_REQUEST_TIMEOUT_MS) || 20000;
 
     this.providers = {
       gemini: new GeminiProvider({ timeoutMs }),
-      groq: new GroqProvider({ timeoutMs }),
+      openrouter: new OpenRouterProvider({ timeoutMs }),
     };
 
-    const orderEnv = process.env.AI_PROVIDER_ORDER || "gemini,groq,heuristic";
+    const orderEnv = process.env.AI_PROVIDER_ORDER || "gemini,openrouter,heuristic";
     this.priorityOrder = orderEnv
       .split(",")
       .map((p) => p.trim().toLowerCase())

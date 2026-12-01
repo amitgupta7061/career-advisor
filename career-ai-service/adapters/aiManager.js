@@ -1,20 +1,20 @@
 const GeminiProvider = require("./geminiProvider");
-const GroqProvider = require("./groqProvider");
+const OpenRouterProvider = require("./openRouterProvider");
 const HeuristicProvider = require("./heuristicProvider");
 
 class AIManager {
   constructor() {
-    const timeoutMs = Number(process.env.AI_REQUEST_TIMEOUT_MS) || 12000;
+    const timeoutMs = Number(process.env.AI_REQUEST_TIMEOUT_MS) || 20000;
 
     // Available provider registry
     this.providers = {
       gemini: new GeminiProvider({ timeoutMs }),
-      groq: new GroqProvider({ timeoutMs }),
+      openrouter: new OpenRouterProvider({ timeoutMs }),
       heuristic: new HeuristicProvider({ timeoutMs }),
     };
 
     // Configurable priority sequence from environment variable
-    const orderEnv = process.env.AI_PROVIDER_ORDER || "gemini,groq,heuristic";
+    const orderEnv = process.env.AI_PROVIDER_ORDER || "gemini,openrouter,heuristic";
     this.priorityOrder = orderEnv
       .split(",")
       .map((p) => p.trim().toLowerCase())

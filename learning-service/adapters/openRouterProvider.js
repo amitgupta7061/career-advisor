@@ -1,24 +1,24 @@
 const BaseAIProvider = require("./baseAIProvider");
-const { buildResumePrompt } = require("./resumePromptBuilder");
+const { buildRoadmapPrompt } = require("./roadmapPromptBuilder");
 
-class GroqProvider extends BaseAIProvider {
+class OpenRouterProvider extends BaseAIProvider {
   constructor(config = {}) {
-    super("Groq", config);
-    this.apiKey = config.apiKey || process.env.GROQ_API_KEY;
-    this.model = config.model || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    super("OpenRouter", config);
+    this.apiKey = config.apiKey || process.env.OPENROUTER_API_KEY;
+    this.model = config.model || process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
   }
 
   isAvailable() {
     return Boolean(this.apiKey && this.apiKey.trim().length > 10);
   }
 
-  async analyzeResume(resumeText, targetRole, targetKeywords) {
+  async generateRoadmap(role, gaps, student, availableCourses) {
     if (!this.isAvailable()) {
-      throw new Error("Groq API key is not configured.");
+      throw new Error("OpenRouter API key is not configured.");
     }
 
-    const { systemInstruction, userPrompt } = buildResumePrompt(resumeText, targetRole, targetKeywords);
-    const endpoint = "https://api.groq.com/openai/v1/chat/completions";
+    const { systemInstruction, userPrompt } = buildRoadmapPrompt(role, gaps, student, availableCourses);
+    const endpoint = "https://openrouter.ai/api/v1/chat/completions";
 
     const requestPayload = {
       model: this.model,
@@ -26,7 +26,6 @@ class GroqProvider extends BaseAIProvider {
         { role: "system", content: systemInstruction },
         { role: "user", content: userPrompt },
       ],
-      response_format: { type: "json_object" },
       temperature: 0.2,
     };
 
@@ -35,6 +34,8 @@ class GroqProvider extends BaseAIProvider {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this.apiKey}`,
+        "HTTP-Referer": process.env.FRONTEND_URL || "http://localhost:3000",
+        "X-Title": "PathFinder AI Career Advisor",
       },
       body: JSON.stringify(requestPayload),
     });
@@ -46,18 +47,17 @@ class GroqProvider extends BaseAIProvider {
         const jsonErr = JSON.parse(errText);
         parsedErr = jsonErr.error?.message || errText;
       } catch (e) {}
-      throw new Error(`Groq API error [${res.status}]: ${parsedErr}`);
+      throw new Error(`OpenRouter API error [${res.status}]: ${parsedErr}`);
     }
 
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
     if (!content) {
-      throw new Error("No completion choices returned by Groq model.");
+      throw new Error("No completion choices returned by OpenRouter model.");
     }
 
     return this.extractJSON(content);
   }
 }
 
-module.exports = GroqProvider;
-
+module.exports = OpenRouterProvider;
