@@ -1,0 +1,36 @@
+Student 
+-> Manage personal information, academic details, technical and soft skills, projects, internships, work experience, and certifications.
+-> Track real-time profile completeness percentage.
+-> Get AI-powered career recommendations based on skills, academics, interests, and career preferences.
+-> Identify missing skills, proficiency gaps, and improvement priorities through AI-powered skill gap analysis.
+-> Generate personalized learning roadmaps with courses, resources, projects, and milestones.
+-> Track learning progress, completed milestones, and skill development.
+-> Scan resumes for ATS compatibility scores, missing keywords, and Google XYZ bullet rewrites.
+-> Browse, bookmark, and apply for jobs, internships, hackathons, and scholarships.
+-> Track application status and history.
+-> Monitor career readiness scores, career goals, and achievement badges.
+
+Mentor 
+-> Register and log in using a mentor account.
+-> Access a dedicated Mentor Dashboard with assigned student statistics and progress overview.
+-> View and manage assigned students.
+-> View student profiles, academic details, skills, projects, and career goals.
+-> Monitor students' career readiness scores and skill gap analysis.
+-> Review students' personalized learning roadmaps and track milestone completion.
+-> Provide feedback, suggestions, and guidance on student profiles, skills, resumes, and learning progress.
+-> Recommend career paths, learning resources, and opportunities to students.
+-> Track student improvement and overall development.
+-> Communicate with assigned students and maintain mentorship history.
+
+Admin 
+-> Log in securely using admin credentials configured through .env (ADMIN_EMAIL / ADMIN_PASSWORD).
+-> Access a dedicated Admin Dashboard with overall platform statistics and activity insights.
+-> Manage student and mentor accounts, including viewing, updating, activating, and deactivating accounts.
+-> Manage mentor assignments and oversee student-mentor relationships.
+-> Add, update, and manage career paths, job roles, and required skill catalogs.
+-> Create, publish, update, and delete opportunities, including jobs, internships, hackathons, and scholarships.
+-> Manage learning resources, courses, and roadmap content.
+-> Monitor platform-wide student progress, career readiness scores, and learning activities.
+-> View analytics and reports on student engagement, skill development, opportunity applications, and platform usage.
+-> Monitor feedback, reported issues, and platform activities.
+-> Manage platform configurations and maintain overall system security.

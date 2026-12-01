@@ -3,11 +3,13 @@ const router = express.Router();
 const careerController = require("../controllers/careerController");
 const recommendationController = require("../controllers/recommendationController");
 const skillGapController = require("../controllers/skillGapController");
-const { authenticate } = require("../middleware/auth");
+const { authenticate, requireAdmin } = require("../middleware/auth");
 
 // Public routes
 router.get("/roles", careerController.getAllRoles);
 router.get("/roles/:slug", careerController.getRoleBySlug);
+router.post("/roles", authenticate, requireAdmin, careerController.createRole);
+router.delete("/roles/:id", authenticate, requireAdmin, careerController.deleteRole);
 router.get("/roles/:roleId/requirements", skillGapController.getRoleSkillRequirements);
 router.get("/skill-gaps/requirements/:roleId", skillGapController.getRoleSkillRequirements);
 

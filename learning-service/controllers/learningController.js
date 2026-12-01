@@ -143,8 +143,73 @@ async function setRoadmapStatus(req, res) {
   }
 }
 
+/**
+ * POST /api/learning/courses (Admin only)
+ */
+async function createCourse(req, res) {
+  try {
+    const sql = getDb();
+    const {
+      title,
+      platform = "Coursera",
+      url,
+      category = "Web Development",
+      difficulty = "intermediate",
+      durationHours = 20,
+      isFree = true,
+      rating = 4.7,
+      skillTags = [],
+    } = req.body;
+
+    if (!title || !url) {
+      return res.status(400).json({ success: false, message: "Course title and URL are required." });
+    }
+
+    const tags = Array.isArray(skillTags)
+      ? skillTags.map((s) => String(s).trim()).filter(Boolean)
+      : String(skillTags || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+    const [created] = await sql`
+      INSERT INTO courses (
+        title, platform, url, category, difficulty, duration_hours, is_free, rating, skill_tags
+      ) VALUES (
+        ${title.trim()}, ${platform.trim()}, ${url.trim()}, ${category.trim()},
+        ${difficulty}, ${Number(durationHours) || 20}, ${Boolean(isFree)},
+        ${Number(rating) || 4.7}, ${tags}
+      )
+      RETURNING *
+    `;
+
+    res.status(201).json({ success: true, message: "Course added successfully.", data: created });
+  } catch (error) {
+    console.error("Create course error:", error);
+    res.status(500).json({ success: false, message: error.message || "Failed to add course." });
+  }
+}
+
+/**
+ * DELETE /api/learning/courses/:id (Admin only)
+ */
+async function deleteCourse(req, res) {
+  try {
+    const sql = getDb();
+    const [deleted] = await sql`
+      DELETE FROM courses WHERE id = ${req.params.id} RETURNING id
+    `;
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Course not found." });
+    }
+    res.json({ success: true, message: "Course deleted successfully." });
+  } catch (error) {
+    console.error("Delete course error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete course." });
+  }
+}
+
 module.exports = {
   getCourses,
+  createCourse,
+  deleteCourse,
   generateRoadmap,
   getUserRoadmaps,
   getRoadmapDetail,

@@ -268,6 +268,94 @@ async function updateApplicationStatus(req, res) {
   }
 }
 
+/**
+ * POST /api/opportunities (Admin only)
+ */
+async function createOpportunity(req, res) {
+  try {
+    const sql = getDb();
+    const {
+      title,
+      company,
+      opportunityType = "internship",
+      location,
+      isRemote = false,
+      experienceLevel = "fresher",
+      stipendOrCtc,
+      description,
+      requiredSkills = [],
+      applyUrl,
+      deadline,
+    } = req.body;
+
+    const allowedTypes = ["job", "internship", "hackathon", "scholarship"];
+    if (!title || !company || !applyUrl) {
+      return res.status(400).json({ success: false, message: "Title, company, and apply URL are required." });
+    }
+    if (!allowedTypes.includes(opportunityType)) {
+      return res.status(400).json({ success: false, message: "Invalid opportunity type." });
+    }
+
+    const skillsArray = Array.isArray(requiredSkills)
+      ? requiredSkills.map((s) => String(s).trim()).filter(Boolean)
+      : String(requiredSkills || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const [created] = await sql`
+      INSERT INTO opportunities (
+        title, company, opportunity_type, location, is_remote,
+        experience_level, stipend_or_ctc, description, required_skills,
+        apply_url, deadline
+      ) VALUES (
+        ${title.trim()},
+        ${company.trim()},
+        ${opportunityType},
+        ${location ? location.trim() : "Remote / India"},
+        ${Boolean(isRemote)},
+        ${experienceLevel},
+        ${stipendOrCtc ? stipendOrCtc.trim() : null},
+        ${description ? description.trim() : null},
+        ${skillsArray},
+        ${applyUrl.trim()},
+        ${deadline ? new Date(deadline) : null}
+      )
+      RETURNING *
+    `;
+
+    res.status(201).json({
+      success: true,
+      message: "Opportunity published successfully.",
+      data: created,
+    });
+  } catch (error) {
+    console.error("Create opportunity error:", error);
+    res.status(500).json({ success: false, message: "Failed to publish opportunity." });
+  }
+}
+
+/**
+ * DELETE /api/opportunities/:id (Admin only)
+ */
+async function deleteOpportunity(req, res) {
+  try {
+    const sql = getDb();
+    const [deleted] = await sql`
+      DELETE FROM opportunities WHERE id = ${req.params.id} RETURNING id
+    `;
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Opportunity not found." });
+    }
+
+    res.json({ success: true, message: "Opportunity deleted successfully." });
+  } catch (error) {
+    console.error("Delete opportunity error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete opportunity." });
+  }
+}
+
 module.exports = {
   getOpportunities,
   getOpportunityById,
@@ -278,4 +366,6 @@ module.exports = {
   applyOpportunity,
   getUserApplications,
   updateApplicationStatus,
+  createOpportunity,
+  deleteOpportunity,
 };

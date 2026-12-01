@@ -268,9 +268,89 @@ async function analyzeSkillGaps(req, res) {
   }
 }
 
+/**
+ * POST /api/career/roles (Admin only)
+ */
+async function createRole(req, res) {
+  try {
+    const sql = getDb();
+    const redis = getRedis();
+    const {
+      title,
+      category = "Software Engineering",
+      description = "",
+      avgSalaryMin = 600000,
+      avgSalaryMax = 1800000,
+      demandLevel = "high",
+      growthRate = "+22% YoY",
+      requiredSkills = [],
+      niceToHave = [],
+    } = req.body;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({ success: false, message: "Career role title is required." });
+    }
+
+    const slug = title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    const reqSkillsArr = Array.isArray(requiredSkills)
+      ? requiredSkills.map((s) => String(s).trim()).filter(Boolean)
+      : String(requiredSkills || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+    const niceArr = Array.isArray(niceToHave)
+      ? niceToHave.map((s) => String(s).trim()).filter(Boolean)
+      : String(niceToHave || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+    const [created] = await sql`
+      INSERT INTO career_roles (
+        title, slug, category, description, avg_salary_min, avg_salary_max,
+        demand_level, growth_rate, required_skills, nice_to_have
+      ) VALUES (
+        ${title.trim()}, ${slug}, ${category.trim()}, ${description.trim()},
+        ${Number(avgSalaryMin) || 600000}, ${Number(avgSalaryMax) || 1800000},
+        ${demandLevel}, ${growthRate}, ${reqSkillsArr}, ${niceArr}
+      )
+      RETURNING *
+    `;
+
+    try { await redis.del("career:all_roles"); } catch {}
+    res.status(201).json({ success: true, message: "Career role created.", data: created });
+  } catch (error) {
+    console.error("Create career role error:", error);
+    res.status(500).json({ success: false, message: error.message || "Failed to create career role." });
+  }
+}
+
+/**
+ * DELETE /api/career/roles/:id (Admin only)
+ */
+async function deleteRole(req, res) {
+  try {
+    const sql = getDb();
+    const redis = getRedis();
+    const [deleted] = await sql`
+      DELETE FROM career_roles WHERE id = ${req.params.id} RETURNING id
+    `;
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Career role not found." });
+    }
+    try { await redis.del("career:all_roles"); } catch {}
+    res.json({ success: true, message: "Career role deleted." });
+  } catch (error) {
+    console.error("Delete career role error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete career role." });
+  }
+}
+
 module.exports = {
   getAllRoles,
   getRoleBySlug,
+  createRole,
+  deleteRole,
   getRecommendations,
   getSkillGaps,
   analyzeSkillGaps,

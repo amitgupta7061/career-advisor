@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const oppController = require("../controllers/opportunityController");
-const { authenticate } = require("../middleware/auth");
+const { authenticate, requireAdmin } = require("../middleware/auth");
 
 // Public routes
 router.get("/", oppController.getOpportunities);
 router.get("/detail/:id", oppController.getOpportunityById);
+
+// Admin routes
+router.post("/", authenticate, requireAdmin, oppController.createOpportunity);
+router.delete("/:id", authenticate, requireAdmin, oppController.deleteOpportunity);
 
 // Protected routes (require login)
 router.get("/match/me", authenticate, oppController.getMatchingOpportunities);
