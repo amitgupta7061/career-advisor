@@ -27,6 +27,7 @@ router.use(authenticate);
 // ─── 1. Personal Profile ─────────────────────────────────────────────
 router.get("/me", personalController.getMyProfile);
 router.patch("/me", validatePersonalProfile, personalController.updatePersonalProfile);
+router.get("/mentor-feedback", personalController.getMyMentorFeedback);
 
 // ─── 2. Academic Information ─────────────────────────────────────────
 router.get("/academics", academicsController.getAcademics);

@@ -40,6 +40,7 @@ export const api = {
   // Student Profile Management (Objective 1)
   getMyProfile: () => request("/profile/me"),
   updatePersonalProfile: (body) => request("/profile/me", { method: "PATCH", body: JSON.stringify(body) }),
+  getMyMentorFeedback: () => request("/profile/mentor-feedback"),
 
   // Academics
   getAcademics: () => request("/profile/academics"),
@@ -106,6 +107,8 @@ export const api = {
   getBookmarks: () => request("/opportunities/bookmarks/me"),
   applyOpportunity: (id, body = {}) => request(`/opportunities/${id}/apply`, { method: "POST", body: JSON.stringify(body) }),
   getUserApplications: () => request("/opportunities/applications/me"),
+  updateApplicationStatus: (id, body) =>
+    request(`/opportunities/applications/${id}/status`, { method: "PATCH", body: JSON.stringify(body) }),
 
   // Resume
   getTargetRoles: () => request("/resume/target-roles"),

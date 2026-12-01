@@ -134,8 +134,37 @@ async function updatePersonalProfile(req, res) {
   }
 }
 
+/**
+ * GET /api/profile/mentor-feedback
+ * Returns mentorship feedback & recommendations sent to the authenticated student
+ */
+async function getMyMentorFeedback(req, res) {
+  try {
+    const sql = getDb();
+    const studentId = req.user.id;
+    let feedback = [];
+    try {
+      feedback = await sql`
+        SELECT mf.*, u.first_name || ' ' || u.last_name AS mentor_name
+        FROM mentor_feedback mf
+        JOIN users u ON mf.mentor_id = u.id
+        WHERE mf.student_id = ${studentId}
+        ORDER BY mf.created_at DESC
+        LIMIT 10
+      `;
+    } catch {
+      feedback = [];
+    }
+    res.json({ success: true, count: feedback.length, data: feedback });
+  } catch (error) {
+    console.error("Get mentor feedback error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch mentor feedback." });
+  }
+}
+
 module.exports = {
   getMyProfile,
   updatePersonalProfile,
+  getMyMentorFeedback,
 };
 

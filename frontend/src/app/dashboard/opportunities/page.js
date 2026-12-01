@@ -62,22 +62,28 @@ export default function OpportunitiesPage() {
       const applicationItems = !isAdmin && results[3]?.status === "fulfilled" ? results[3].value.data || [] : [];
       const matchById = new Map(matchItems.map((item) => [item.id, item.matchScore]));
       const bookmarkedIds = new Set(bookmarkItems.map((item) => item.id));
-      const appliedIds = new Set(applicationItems.map((item) => item.opportunity_id));
-      const mapped = (opportunityResult.value.data || []).map((item) => ({
-        id: item.id,
-        title: item.title,
-        company: item.company,
-        type: item.opportunity_type,
-        location: item.location,
-        isRemote: item.is_remote,
-        stipend: item.stipend_or_ctc || "Compensation not listed",
-        skills: item.required_skills || [],
-        matchScore: matchById.get(item.id) || 0,
-        deadline: item.deadline ? new Date(item.deadline).toLocaleDateString() : "Not listed",
-        applyUrl: item.apply_url,
-        bookmarked: bookmarkedIds.has(item.id),
-        applied: appliedIds.has(item.id),
-      }));
+      const appByOppId = new Map(applicationItems.map((item) => [item.opportunity_id, item]));
+      const mapped = (opportunityResult.value.data || []).map((item) => {
+        const appRecord = appByOppId.get(item.id);
+        return {
+          id: item.id,
+          title: item.title,
+          company: item.company,
+          type: item.opportunity_type,
+          location: item.location,
+          isRemote: item.is_remote,
+          stipend: item.stipend_or_ctc || "Compensation not listed",
+          skills: item.required_skills || [],
+          matchScore: matchById.get(item.id) || 0,
+          deadline: item.deadline ? new Date(item.deadline).toLocaleDateString() : "Not listed",
+          applyUrl: item.apply_url,
+          bookmarked: bookmarkedIds.has(item.id),
+          applied: Boolean(appRecord),
+          applicationId: appRecord?.id || null,
+          applicationStatus: appRecord?.status || null,
+          appliedAt: appRecord?.applied_at ? new Date(appRecord.applied_at).toLocaleDateString() : null,
+        };
+      });
       setOpportunities(mapped);
       setLoading(false);
     }
@@ -105,14 +111,42 @@ export default function OpportunitiesPage() {
   async function markApplied(id) {
     setError("");
     try {
-      await api.applyOpportunity(id);
+      const res = await api.applyOpportunity(id);
+      const appData = res.data;
       setOpportunities((prev) =>
         prev.map((opportunity) =>
-          opportunity.id === id ? { ...opportunity, applied: true } : opportunity
+          opportunity.id === id
+            ? {
+                ...opportunity,
+                applied: true,
+                applicationId: appData?.id || opportunity.applicationId,
+                applicationStatus: appData?.status || "applied",
+                appliedAt: new Date().toLocaleDateString(),
+              }
+            : opportunity
         )
       );
     } catch (actionError) {
       setError(actionError.message || "Could not track this application.");
+    }
+  }
+
+  async function handleStatusChange(opportunityId, applicationId, newStatus) {
+    if (!applicationId) return;
+    setError("");
+    setNotice("");
+    try {
+      const res = await api.updateApplicationStatus(applicationId, { status: newStatus });
+      if (res.success) {
+        setOpportunities((prev) =>
+          prev.map((opp) =>
+            opp.id === opportunityId ? { ...opp, applicationStatus: newStatus } : opp
+          )
+        );
+        setNotice(`Application status updated to "${newStatus.replace("_", " ")}".`);
+      }
+    } catch (err) {
+      setError(err.message || "Could not update application status.");
     }
   }
 
@@ -182,7 +216,11 @@ export default function OpportunitiesPage() {
   }
 
   const filtered = opportunities.filter((opportunity) => {
-    const matchesTab = activeTab === "all" || opportunity.type === activeTab;
+    const matchesTab =
+      activeTab === "all" ||
+      (activeTab === "applied" && opportunity.applied) ||
+      (activeTab === "bookmarked" && opportunity.bookmarked) ||
+      opportunity.type === activeTab;
     const matchesRemote = !remoteOnly || opportunity.isRemote;
     const query = search.toLowerCase();
     const matchesSearch =
@@ -365,6 +403,12 @@ export default function OpportunitiesPage() {
               { id: "job", label: "Full-Time Jobs" },
               { id: "hackathon", label: "Hackathons" },
               { id: "scholarship", label: "Scholarships" },
+              ...(!isAdmin
+                ? [
+                    { id: "applied", label: "My Applications" },
+                    { id: "bookmarked", label: "Saved" },
+                  ]
+                : []),
             ].map((tab) => {
               const isSelected = activeTab === tab.id;
               return (
@@ -528,13 +572,29 @@ export default function OpportunitiesPage() {
                     </>
                   ) : (
                     <>
-                      <button
-                        onClick={() => markApplied(item.id)}
-                        disabled={item.applied}
-                        className={`btn btn-sm ${item.applied ? "btn-outline" : "btn-secondary"}`}
-                      >
-                        {item.applied ? "Applied ✓" : "Track as Applied"}
-                      </button>
+                      {item.applied && item.applicationId ? (
+                        <select
+                          value={item.applicationStatus || "applied"}
+                          onChange={(e) => handleStatusChange(item.id, item.applicationId, e.target.value)}
+                          className="input-field"
+                          style={{ width: "auto", padding: "5px 10px", fontSize: "0.75rem", fontWeight: 600 }}
+                          aria-label={`Application status for ${item.title}`}
+                        >
+                          <option value="applied">Applied ✓</option>
+                          <option value="in_review">In Review</option>
+                          <option value="interviewing">Interviewing</option>
+                          <option value="offered">Offered 🎉</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                      ) : (
+                        <button
+                          onClick={() => markApplied(item.id)}
+                          disabled={item.applied}
+                          className={`btn btn-sm ${item.applied ? "btn-outline" : "btn-secondary"}`}
+                        >
+                          {item.applied ? "Applied ✓" : "Track as Applied"}
+                        </button>
+                      )}
                       <a
                         href={item.applyUrl}
                         target="_blank"

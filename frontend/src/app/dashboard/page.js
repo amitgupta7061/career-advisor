@@ -64,6 +64,7 @@ export default function DashboardPage() {
           api.getSkillGaps(),
           api.getOpportunities(),
           api.getResumeHistory(),
+          api.getMyMentorFeedback(),
         ]);
         if (!isCurrent) return;
 
@@ -117,6 +118,7 @@ export default function DashboardPage() {
           skillGaps: uniqueGaps,
           opportunitiesCount: results[3].status === "fulfilled" ? results[3].value.count || 0 : 0,
           resumeScore: results[4].status === "fulfilled" ? results[4].value.data?.[0]?.ats_score ?? null : null,
+          mentorFeedback: results[5].status === "fulfilled" ? results[5].value.data || [] : [],
         });
       } finally {
         if (isCurrent) setLoading(false);
@@ -399,6 +401,39 @@ export default function DashboardPage() {
             </div>
           </div>
         </section>
+
+        {(dashboardData.mentorFeedback || []).length > 0 && (
+          <section style={{ marginTop: "24px" }}>
+            <div className={styles.contentCard}>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>💬 Mentor Guidance & Recommendations</h2>
+              </div>
+              <div className={styles.skillList}>
+                {dashboardData.mentorFeedback.slice(0, 4).map((fb) => (
+                  <div key={fb.id} className={styles.skillItem} style={{ alignItems: "flex-start", gap: "12px", flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: "220px" }}>
+                      <span className={styles.skillName}>From {fb.mentor_name || "Your Mentor"}</span>
+                      <p style={{ margin: "4px 0 0 0", fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                        {fb.message}
+                      </p>
+                      {fb.recommended_role && (
+                        <p style={{ margin: "4px 0 0 0", fontSize: "0.75rem", color: "var(--primary-600)", fontWeight: 600 }}>
+                          🎯 Suggested Role: {fb.recommended_role}
+                        </p>
+                      )}
+                      {fb.recommended_resource && (
+                        <p style={{ margin: "2px 0 0 0", fontSize: "0.75rem", color: "var(--success-700)" }}>
+                          🔗 Resource: {fb.recommended_resource}
+                        </p>
+                      )}
+                    </div>
+                    <span className="badge badge-primary">{fb.category}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
           </>
         )}
       </main>

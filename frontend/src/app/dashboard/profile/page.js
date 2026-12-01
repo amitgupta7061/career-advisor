@@ -72,6 +72,16 @@ export default function StudentProfilePage() {
     credentialUrl: "",
   });
 
+  const [preferencesForm, setPreferencesForm] = useState({
+    preferredRoles: "",
+    preferredDomains: "",
+    preferredLocations: "",
+    workPreference: "flexible",
+    employmentType: "full_time",
+    shortTermGoal: "",
+    longTermGoal: "",
+  });
+
   useEffect(() => {
     try {
       const u = JSON.parse(localStorage.getItem("user") || "null");
@@ -89,7 +99,7 @@ export default function StudentProfilePage() {
       const res = await api.getMyProfile();
       if (res.success && res.data) {
         setProfileData(res.data);
-        const { user, personal } = res.data;
+        const { user, personal, preferences } = res.data;
         setPersonalForm({
           firstName: user?.firstName || "",
           lastName: user?.lastName || "",
@@ -102,6 +112,17 @@ export default function StudentProfilePage() {
           githubUrl: personal?.githubUrl || "",
           portfolioUrl: personal?.portfolioUrl || "",
         });
+        if (preferences) {
+          setPreferencesForm({
+            preferredRoles: (preferences.preferred_roles || []).join(", "),
+            preferredDomains: (preferences.preferred_domains || []).join(", "),
+            preferredLocations: (preferences.preferred_locations || []).join(", "),
+            workPreference: preferences.work_preference || "flexible",
+            employmentType: preferences.employment_type || "full_time",
+            shortTermGoal: preferences.short_term_goal || "",
+            longTermGoal: preferences.long_term_goal || "",
+          });
+        }
       }
     } catch {
       setMessage({ type: "error", text: "Please log in to manage your student profile." });
@@ -239,6 +260,29 @@ export default function StudentProfilePage() {
     }
   };
 
+  const handleSavePreferences = async (e) => {
+    e.preventDefault();
+    setMessage({ type: "", text: "" });
+    try {
+      const splitList = (val) => val.split(",").map((s) => s.trim()).filter(Boolean);
+      const res = await api.updatePreferences({
+        preferredRoles: splitList(preferencesForm.preferredRoles),
+        preferredDomains: splitList(preferencesForm.preferredDomains),
+        preferredLocations: splitList(preferencesForm.preferredLocations),
+        workPreference: preferencesForm.workPreference,
+        employmentType: preferencesForm.employmentType,
+        shortTermGoal: preferencesForm.shortTermGoal,
+        longTermGoal: preferencesForm.longTermGoal,
+      });
+      if (res.success) {
+        setMessage({ type: "success", text: "Career preferences saved! Profile completeness updated." });
+        loadProfile();
+      }
+    } catch (err) {
+      setMessage({ type: "error", text: err.message || "Failed to save career preferences." });
+    }
+  };
+
   const completeness = profileData?.personal?.profileCompleteness || 0;
 
   return (
@@ -322,6 +366,7 @@ export default function StudentProfilePage() {
             { id: "projects", label: "Projects" },
             { id: "experience", label: "Internships & Experience" },
             { id: "certifications", label: "Certifications" },
+            { id: "preferences", label: "Career Preferences" },
           ].map((tab) => {
             const isTab = activeTab === tab.id;
             return (
@@ -744,6 +789,112 @@ export default function StudentProfilePage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Tab 7: Career Preferences */}
+        {activeTab === "preferences" && (
+          <div className="card" style={{ padding: "28px" }}>
+            <h3 style={{ margin: "0 0 16px 0", fontSize: "1.125rem", color: "var(--text-primary)", fontWeight: 700 }}>
+              Career Goals & Preferences
+            </h3>
+            <form onSubmit={handleSavePreferences} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "16px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Preferred Roles (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Full Stack Developer, Backend Developer"
+                  value={preferencesForm.preferredRoles}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, preferredRoles: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Preferred Domains (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Web Development, Cloud, AI/ML"
+                  value={preferencesForm.preferredDomains}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, preferredDomains: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Preferred Locations (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Bengaluru, Hyderabad, Remote"
+                  value={preferencesForm.preferredLocations}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, preferredLocations: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Work Preference
+                </label>
+                <select
+                  value={preferencesForm.workPreference}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, workPreference: e.target.value })}
+                  className="input-field"
+                >
+                  <option value="flexible">Flexible</option>
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="on_site">On-site</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Employment Type
+                </label>
+                <select
+                  value={preferencesForm.employmentType}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, employmentType: e.target.value })}
+                  className="input-field"
+                >
+                  <option value="full_time">Full-Time</option>
+                  <option value="internship">Internship</option>
+                  <option value="part_time">Part-Time</option>
+                  <option value="any">Any</option>
+                </select>
+              </div>
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Short-Term Career Goal
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Secure an SDE internship or full-time backend role"
+                  value={preferencesForm.shortTermGoal}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, shortTermGoal: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "6px", fontWeight: 600 }}>
+                  Long-Term Career Goal
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Become a Principal Systems Architect"
+                  value={preferencesForm.longTermGoal}
+                  onChange={(e) => setPreferencesForm({ ...preferencesForm, longTermGoal: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div style={{ gridColumn: "1 / -1", marginTop: "6px" }}>
+                <button type="submit" className="btn btn-primary">
+                  Save Career Preferences
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </main>
