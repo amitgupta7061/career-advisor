@@ -45,24 +45,24 @@ export default function Footer() {
           <div className={styles.footerLinksGrid}>
             <div className={styles.footerCol}>
               <h4 className={styles.colTitle}>Product</h4>
-              <Link href="#features" className={styles.footerLink}>Features</Link>
-              <Link href="#pricing" className={styles.footerLink}>Pricing</Link>
-              <Link href="#" className={styles.footerLink}>Integrations</Link>
-              <Link href="#" className={styles.footerLink}>Changelog</Link>
+              <Link href="/info/features" className={styles.footerLink}>Features</Link>
+              <Link href="/info/pricing" className={styles.footerLink}>Pricing</Link>
+              <Link href="/info/integrations" className={styles.footerLink}>Integrations</Link>
+              <Link href="/info/changelog" className={styles.footerLink}>Changelog</Link>
             </div>
             <div className={styles.footerCol}>
               <h4 className={styles.colTitle}>Resources</h4>
-              <Link href="#" className={styles.footerLink}>Documentation</Link>
-              <Link href="#" className={styles.footerLink}>Career Blog</Link>
-              <Link href="#" className={styles.footerLink}>Skill Library</Link>
-              <Link href="#" className={styles.footerLink}>API Reference</Link>
+              <Link href="/info/documentation" className={styles.footerLink}>Documentation</Link>
+              <Link href="/info/blog" className={styles.footerLink}>Career Blog</Link>
+              <Link href="/info/skills" className={styles.footerLink}>Skill Library</Link>
+              <Link href="/info/api" className={styles.footerLink}>API Reference</Link>
             </div>
             <div className={styles.footerCol}>
               <h4 className={styles.colTitle}>Company</h4>
-              <Link href="#" className={styles.footerLink}>About Us</Link>
-              <Link href="#" className={styles.footerLink}>Contact</Link>
-              <Link href="#" className={styles.footerLink}>Careers</Link>
-              <Link href="#" className={styles.footerLink}>Privacy Policy</Link>
+              <Link href="/info/about" className={styles.footerLink}>About Us</Link>
+              <Link href="/info/contact" className={styles.footerLink}>Contact</Link>
+              <Link href="/info/careers" className={styles.footerLink}>Careers</Link>
+              <Link href="/info/privacy" className={styles.footerLink}>Privacy Policy</Link>
             </div>
           </div>
         </div>
@@ -73,9 +73,9 @@ export default function Footer() {
             © 2026 PathFinder AI. All rights reserved.
           </p>
           <div className={styles.bottomLinks}>
-            <Link href="#" className={styles.bottomLink}>Terms</Link>
-            <Link href="#" className={styles.bottomLink}>Privacy</Link>
-            <Link href="#" className={styles.bottomLink}>Cookies</Link>
+            <Link href="/info/terms" className={styles.bottomLink}>Terms</Link>
+            <Link href="/info/privacy" className={styles.bottomLink}>Privacy</Link>
+            <Link href="/info/cookies" className={styles.bottomLink}>Cookies</Link>
           </div>
         </div>
       </div>
