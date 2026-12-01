@@ -48,19 +48,19 @@ export default function Navbar() {
 
         {/* Desktop Nav Links */}
         <div className={styles.navLinks}>
-          <a href="#features" className={styles.navLink}>Features</a>
-          <a href="#how-it-works" className={styles.navLink}>How It Works</a>
-          <a href="#testimonials" className={styles.navLink}>Testimonials</a>
-          <a href="#pricing" className={styles.navLink}>Pricing</a>
+          <a href="#about" className={styles.navLink}>What It&apos;s About</a>
+          <a href="#faq" className={styles.navLink}>FAQ</a>
+          <a href="#contact" className={styles.navLink}>Contact</a>
+          <a href="#roles" className={styles.navLink}>Roles</a>
         </div>
 
         {/* Auth Buttons */}
         <div className={styles.navActions}>
-          <Link href="/login" className={`btn btn-ghost ${styles.loginBtn}`}>
-            Log In
+          <Link href="/signup" className={`btn btn-ghost ${styles.loginBtn}`}>
+            Sign Up
           </Link>
-          <Link href="/signup" className={`btn btn-primary ${styles.signupBtn}`}>
-            Get Started Free
+          <Link href="/login" className={`btn btn-primary ${styles.signupBtn}`}>
+            Login
           </Link>
         </div>
 
@@ -78,14 +78,14 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuOpen : ""}`}>
-        <a href="#features" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Features</a>
-        <a href="#how-it-works" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>How It Works</a>
-        <a href="#testimonials" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Testimonials</a>
-        <a href="#pricing" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Pricing</a>
+        <a href="#about" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>What It&apos;s About</a>
+        <a href="#faq" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>FAQ</a>
+        <a href="#contact" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Contact</a>
+        <a href="#roles" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Roles</a>
         <div className={styles.mobileDivider}></div>
-        <Link href="/login" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Log In</Link>
-        <Link href="/signup" className={`btn btn-primary ${styles.mobileCta}`} onClick={() => setMobileOpen(false)}>
-          Get Started Free
+        <Link href="/signup" className={styles.mobileLink} onClick={() => setMobileOpen(false)}>Sign Up</Link>
+        <Link href="/login" className={`btn btn-primary ${styles.mobileCta}`} onClick={() => setMobileOpen(false)}>
+          Login
         </Link>
       </div>
     </nav>
