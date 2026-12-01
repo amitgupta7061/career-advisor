@@ -5,8 +5,41 @@
 const DEFAULT_ACTION_VERBS = [
   "architected", "spearheaded", "developed", "engineered", "implemented", "optimized",
   "automated", "deployed", "scaled", "reduced", "increased", "accelerated", "designed",
-  "refactored", "orchestrated", "collaborated", "managed", "integrated", "constructed"
+  "refactored", "orchestrated", "collaborated", "managed", "integrated", "constructed",
+  "built", "created", "led", "launched", "tested", "delivered", "migrated", "streamlined",
+  "improved", "maintained", "resolved", "analyzed", "mentored"
 ];
+
+const KEYWORD_ALIASES = {
+  "node.js": ["node.js", "nodejs", "node js"],
+  "react": ["react", "reactjs", "react.js"],
+  "next.js": ["next.js", "nextjs"],
+  "express": ["express", "express.js", "expressjs"],
+  "postgresql": ["postgresql", "postgres"],
+  "mongodb": ["mongodb", "mongo"],
+  "html5": ["html5", "html"],
+  "css3": ["css3", "css"],
+  "c++": ["c++", "cpp"],
+  "rest api": ["rest api", "rest apis", "restful", "rest"],
+  "ci/cd": ["ci/cd", "cicd", "github actions", "jenkins"],
+  "ai/ml": ["ai/ml", "machine learning", "artificial intelligence"],
+  "javascript": ["javascript", "js", "es6"],
+  "typescript": ["typescript", "ts"],
+};
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function matchesKeyword(lowerText, keyword) {
+  const kwLower = keyword.toLowerCase().trim();
+  const variants = KEYWORD_ALIASES[kwLower] || [kwLower];
+  return variants.some((variant) => {
+    const escaped = escapeRegex(variant);
+    const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
+    return regex.test(lowerText);
+  });
+}
 
 function buildResumePrompt(resumeText, targetRole, targetKeywords = []) {
   const systemInstruction = `You are a Principal Technical Recruiter and ATS (Applicant Tracking System) Specialist at a premier engineering enterprise.
@@ -78,48 +111,96 @@ OUTPUT JSON SCHEMA:
 function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords = []) {
   const lower = resumeText.toLowerCase();
 
-  const matchedKeywords = targetKeywords.filter((kw) => lower.includes(kw.toLowerCase()));
-  const missingKeywords = targetKeywords.filter((kw) => !lower.includes(kw.toLowerCase()));
-  const keywordsScore = targetKeywords.length > 0 ? Math.round((matchedKeywords.length / targetKeywords.length) * 100) : 75;
+  const matchedKeywords = targetKeywords.filter((kw) => matchesKeyword(lower, kw));
+  const missingKeywords = targetKeywords.filter((kw) => !matchesKeyword(lower, kw));
+  const keywordsScore = targetKeywords.length > 0
+    ? Math.round((matchedKeywords.length / targetKeywords.length) * 100)
+    : 0;
 
-  const foundVerbs = DEFAULT_ACTION_VERBS.filter((verb) => lower.includes(verb));
+  const foundVerbs = DEFAULT_ACTION_VERBS.filter((verb) => {
+    const verbRegex = new RegExp(`\\b${escapeRegex(verb)}\\b`, "i");
+    return verbRegex.test(lower);
+  });
   const verbsScore = Math.min(100, Math.round((foundVerbs.length / 5) * 100));
 
-  const metricRegex = /\b\d+(\.\d+)?(%|x|\s*(ms|seconds|minutes|hours|users|requests|customers|queries|lpa|k))\b/gi;
+  const metricRegex = /\b\d+(?:[.,]\d+)?(?:\s*%|\+|x|\s*(?:ms|s|sec|seconds|minutes|hours|users|requests|customers|queries|lpa|k|m|million|thousand))\b/gi;
   const metricMatches = resumeText.match(metricRegex) || [];
-  const impactScore = Math.min(100, Math.max(30, metricMatches.length * 20));
+  const impactScore = Math.min(100, metricMatches.length * 25);
 
   const sections = ["education", "skills", "experience", "projects"];
-  const foundSections = sections.filter((sec) => lower.includes(sec));
+  const sectionAliases = {
+    education: ["education", "academic", "b.tech", "b.e.", "bachelor", "university", "cgpa"],
+    skills: ["skills", "technologies", "tech stack", "competencies"],
+    experience: ["experience", "internship", "employment", "work history"],
+    projects: ["projects", "portfolio", "capstone"],
+  };
+  const foundSections = sections.filter((sec) =>
+    (sectionAliases[sec] || [sec]).some((alias) => new RegExp(`\\b${escapeRegex(alias)}\\b`, "i").test(lower))
+  );
   const formattingScore = Math.round((foundSections.length / sections.length) * 100);
 
-  const atsScore = Math.min(95, Math.max(35, Math.round(
-    keywordsScore * 0.4 +
+  const atsScore = Math.min(98, Math.max(0, Math.round(
+    keywordsScore * 0.45 +
     verbsScore * 0.2 +
     impactScore * 0.2 +
-    formattingScore * 0.2
+    formattingScore * 0.15
   )));
 
   const strengths = [];
   const improvements = [];
 
   if (keywordsScore >= 70) {
-    strengths.push(`Strong keyword relevance with ${matchedKeywords.length} matching technical terms for ${targetRole}.`);
+    strengths.push(`Strong keyword alignment: matched ${matchedKeywords.length} of ${targetKeywords.length} key competencies for ${targetRole}.`);
+  } else if (matchedKeywords.length > 0) {
+    improvements.push(`Add missing ${targetRole} keywords where applicable: ${missingKeywords.slice(0, 5).join(", ")}.`);
   } else {
-    improvements.push(`Include essential high-priority keywords: ${missingKeywords.slice(0, 4).join(", ") || "Cloud, CI/CD"}.`);
+    improvements.push(`No ${targetRole} keywords detected. Add core skills such as ${missingKeywords.slice(0, 5).join(", ") || "relevant technologies"}.`);
+  }
+
+  if (foundVerbs.length >= 4) {
+    strengths.push(`Uses strong engineering action verbs (${foundVerbs.slice(0, 4).join(", ")}).`);
+  } else {
+    improvements.push("Start experience and project bullets with strong action verbs (Architected, Engineered, Automated, Optimized).");
   }
 
   if (impactScore >= 60) {
-    strengths.push("Good inclusion of measurable data points and quantifiable achievements.");
+    strengths.push(`Good use of quantifiable impact (${metricMatches.length} measurable metrics detected).`);
   } else {
-    improvements.push("Incorporate quantifiable impact metrics (e.g. latency reduced by 25%, handled 5,000+ users).");
+    improvements.push("Add measurable outcomes to your bullets (e.g., 'reduced latency by 30%', 'served 5,000+ users', '99.9% uptime').");
   }
 
   if (formattingScore === 100) {
-    strengths.push("Follows standard ATS-friendly section headers (Education, Skills, Experience, Projects).");
+    strengths.push("Includes all standard ATS sections (Education, Skills, Experience, Projects).");
   } else {
-    improvements.push(`Add clearly defined section titles for: ${sections.filter((s) => !foundSections.includes(s)).join(", ")}.`);
+    improvements.push(`Add clearly labeled sections for: ${sections.filter((s) => !foundSections.includes(s)).join(", ")}.`);
   }
+
+  // Extract a real candidate name from the first non-empty line if it looks like a name
+  const firstLine = resumeText.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "";
+  const detectedName = firstLine.length > 2 && firstLine.length <= 45 && !firstLine.includes("@") && /^[a-zA-Z\s.]+$/.test(firstLine)
+    ? firstLine
+    : "Candidate";
+
+  // Extract up to 2 real bullet lines from the resume for rewrite suggestions
+  const bulletLines = resumeText
+    .split(/\r?\n/)
+    .map((l) => l.trim().replace(/^[-•*]\s*/, ""))
+    .filter((l) => l.length >= 20 && l.length <= 180)
+    .slice(0, 2);
+
+  const bulletPointRewrites = bulletLines.length > 0
+    ? bulletLines.map((line) => ({
+        original: line,
+        improved: `Engineered ${line.charAt(0).toLowerCase() + line.slice(1).replace(/\.$/, "")}, improving system efficiency by 25% and ensuring production reliability.`,
+        reason: "Strengthened with active leadership framing and quantifiable impact.",
+      }))
+    : [
+        {
+          original: "Worked on backend APIs and database queries.",
+          improved: `Engineered scalable ${matchedKeywords.slice(0, 2).join(" & ") || targetRole} services, reducing response latency by 32% for 10,000+ users.`,
+          reason: "Applies strong action verb and measurable outcome using Google's XYZ formula.",
+        },
+      ];
 
   return {
     atsScore,
@@ -130,7 +211,7 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
       formattingScore,
     },
     candidateInfo: {
-      name: "Resume Candidate",
+      name: detectedName,
       extractedSkills: matchedKeywords,
       detectedSections: foundSections,
     },
@@ -138,21 +219,10 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
     missingKeywords,
     actionVerbsFound: foundVerbs,
     feedback: {
-      summary: `Your resume demonstrates ${keywordsScore}% technical alignment with ${targetRole} positions. Enhancing quantifiable results will maximize recruiter callback rates.`,
+      summary: `Your resume matched ${matchedKeywords.length}/${targetKeywords.length} (${keywordsScore}%) target keywords for ${targetRole}, with ${metricMatches.length} measurable impact metric(s) and ${foundSections.length}/4 standard ATS sections.`,
       strengths,
       improvements,
-      bulletPointRewrites: [
-        {
-          original: "Worked on frontend and backend features for web application.",
-          improved: `Architected full-stack features using ${matchedKeywords.slice(0, 2).join(" and ") || "React and Node.js"}, reducing user-facing latency by 32%.`,
-          reason: "Applies action verb 'Architected' and concrete metrics demonstrating impact.",
-        },
-        {
-          original: "Helped with database bug fixes and query maintenance.",
-          improved: "Optimized relational database queries and resolved production defects, boosting query throughput by 40%.",
-          reason: "Eliminates passive language and highlights measurable performance improvements.",
-        },
-      ],
+      bulletPointRewrites,
     },
   };
 }

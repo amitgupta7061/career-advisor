@@ -56,12 +56,19 @@ class AIManager {
       throw new Error("Invalid resume analysis format: Expected JSON object.");
     }
 
-    const atsScore = Math.max(10, Math.min(100, Math.round(Number(data.atsScore) || 70)));
+    const clampScore = (val, fallback) => {
+      if (val === undefined || val === null || val === "") return fallback;
+      const num = Number(val);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(10, Math.min(100, Math.round(num)));
+    };
+
+    const atsScore = clampScore(data.atsScore, 70);
     const breakdown = {
-      keywordsScore: Math.max(10, Math.min(100, Math.round(Number(data.breakdown?.keywordsScore) || 70))),
-      verbsScore: Math.max(10, Math.min(100, Math.round(Number(data.breakdown?.verbsScore) || 70))),
-      impactScore: Math.max(10, Math.min(100, Math.round(Number(data.breakdown?.impactScore) || 60))),
-      formattingScore: Math.max(10, Math.min(100, Math.round(Number(data.breakdown?.formattingScore) || 80))),
+      keywordsScore: clampScore(data.breakdown?.keywordsScore, 70),
+      verbsScore: clampScore(data.breakdown?.verbsScore, 70),
+      impactScore: clampScore(data.breakdown?.impactScore, 60),
+      formattingScore: clampScore(data.breakdown?.formattingScore, 80),
     };
 
     const candidateInfo = {

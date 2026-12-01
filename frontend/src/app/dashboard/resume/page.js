@@ -46,8 +46,10 @@ export default function ResumePage() {
   }, []);
 
   const handleAnalyze = async () => {
-    if (!resumeText || resumeText.trim().length < 30) {
-      setError("Please paste your resume text (at least 30 characters).");
+    const trimmed = resumeText.trim();
+    const words = trimmed.split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w));
+    if (!trimmed || trimmed.length < 50 || words.length < 15) {
+      setError("Please paste a complete resume (at least 50 characters and 15 words including skills, education, or experience).");
       return;
     }
     setAnalyzing(true);
@@ -75,32 +77,32 @@ export default function ResumePage() {
   const handleEnhanceBullet = async () => {
     if (!inputBullet || inputBullet.trim().length < 10) return;
     setEnhancing(true);
+    setError("");
     try {
-      const res = await api.enhanceResumeBullet({ bulletPoint: inputBullet, targetRole });
+      const res = await api.enhanceBullet(inputBullet);
       if (res.success && res.data) {
-        setEnhancedBullet(res.data.enhancedBullet || res.data);
+        setEnhancedBullet(res.data.enhanced || res.data.enhancedBullet || res.data);
       }
-    } catch {
-      setEnhancedBullet("Spearheaded development of 12+ mission-critical user features using React and Redux, cutting page load times by 28% and driving a 15% increase in user retention across 50,000 active students.");
+    } catch (err) {
+      setError(err.message || "Could not enhance bullet point.");
     } finally {
       setEnhancing(false);
     }
   };
 
-  const atsScore = results?.atsScore ?? 78;
+  const hasResults = Boolean(results);
+  const atsScore = results?.atsScore ?? 0;
   const breakdown = results?.breakdown ?? {
-    keywordsScore: 82,
-    verbsScore: 75,
-    impactScore: 70,
-    formattingScore: 85,
+    keywordsScore: 0,
+    verbsScore: 0,
+    impactScore: 0,
+    formattingScore: 0,
   };
-  const matchedKeywords = results?.matchedKeywords ?? ["React", "JavaScript", "REST APIs", "Node.js", "Git", "PostgreSQL"];
-  const missingKeywords = results?.missingKeywords ?? ["TypeScript", "Docker", "CI/CD", "Jest", "GraphQL"];
-  const suggestions = results?.suggestions ?? [
-    "Incorporate metrics and KPIs (percentages, load times, users supported) to strengthen your accomplishment claims.",
-    "Target keywords like 'TypeScript' and 'Docker' are highly weighted for this target role.",
-    "Start work experience bullet points with strong action verbs (Architected, Engineered, Spearheaded).",
-  ];
+  const matchedKeywords = results?.matchedKeywords ?? [];
+  const missingKeywords = results?.missingKeywords ?? [];
+  const feedbackSummary = results?.feedback?.summary || "";
+  const strengths = results?.feedback?.strengths || [];
+  const suggestions = results?.feedback?.improvements || results?.suggestions || [];
 
   const displayedKeywords =
     keywordFilter === "matched"
@@ -315,44 +317,53 @@ export default function ResumePage() {
                   width: "130px",
                   height: "130px",
                   borderRadius: "50%",
-                  background:
-                    atsScore >= 80
-                      ? "linear-gradient(135deg, #dcfce7, #bbf7d0)"
-                      : atsScore >= 60
-                      ? "linear-gradient(135deg, #e0e7ff, #c7d2fe)"
-                      : "linear-gradient(135deg, #fee2e2, #fecaca)",
+                  background: !hasResults
+                    ? "var(--surface-secondary)"
+                    : atsScore >= 80
+                    ? "linear-gradient(135deg, #dcfce7, #bbf7d0)"
+                    : atsScore >= 60
+                    ? "linear-gradient(135deg, #e0e7ff, #c7d2fe)"
+                    : "linear-gradient(135deg, #fee2e2, #fecaca)",
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: `5px solid ${atsScore >= 80 ? "var(--success-500)" : atsScore >= 60 ? "var(--primary-600)" : "var(--danger-500)"}`,
+                  border: `5px solid ${!hasResults ? "var(--border-default)" : atsScore >= 80 ? "var(--success-500)" : atsScore >= 60 ? "var(--primary-600)" : "var(--danger-500)"}`,
                 }}
               >
                 <span
                   style={{
                     fontSize: "2.5rem",
                     fontWeight: 800,
-                    color: atsScore >= 80 ? "var(--success-700)" : atsScore >= 60 ? "var(--primary-800)" : "var(--danger-600)",
+                    color: !hasResults ? "var(--text-secondary)" : atsScore >= 80 ? "var(--success-700)" : atsScore >= 60 ? "var(--primary-800)" : "var(--danger-600)",
                     lineHeight: 1,
                   }}
                 >
-                  {atsScore}
+                  {hasResults ? atsScore : "—"}
                 </span>
                 <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-secondary)", marginTop: "2px" }}>
-                  / 100
+                  {hasResults ? "/ 100" : "Not Scanned"}
                 </span>
               </div>
 
               <span
-                className={`badge ${atsScore >= 80 ? "badge-success" : atsScore >= 60 ? "badge-primary" : "badge-danger"}`}
+                className={`badge ${!hasResults ? "badge-neutral" : atsScore >= 80 ? "badge-success" : atsScore >= 60 ? "badge-primary" : "badge-danger"}`}
                 style={{ fontSize: "0.8125rem", padding: "6px 14px" }}
               >
-                {atsScore >= 80
+                {!hasResults
+                  ? "Paste your resume and click Analyze"
+                  : atsScore >= 80
                   ? "Top 10% ATS Candidate 🚀"
                   : atsScore >= 60
                   ? "Competitive — Needs Minor Polish ⚡"
                   : "Needs Optimization Before Applying 🌱"}
               </span>
+
+              {feedbackSummary && (
+                <p style={{ margin: "14px 0 0 0", fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: "1.5" }}>
+                  {feedbackSummary}
+                </p>
+              )}
 
               {/* 4 Pillar Sub-scores */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginTop: "24px", textAlign: "left" }}>
@@ -420,32 +431,68 @@ export default function ResumePage() {
               </div>
             </div>
 
-            {/* Improvement Suggestions */}
+            {/* Strengths & Improvement Suggestions */}
             <div className="card" style={{ padding: "24px" }}>
+              {strengths.length > 0 && (
+                <div style={{ marginBottom: "18px" }}>
+                  <h4 style={{ margin: "0 0 10px 0", fontSize: "0.9375rem", color: "var(--success-700)", fontWeight: 700 }}>
+                    ✅ Detected Strengths
+                  </h4>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {strengths.map((str, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "10px",
+                          padding: "10px 12px",
+                          borderRadius: "var(--radius-md)",
+                          background: "var(--success-50)",
+                          border: "1px solid var(--success-100)",
+                          fontSize: "0.8125rem",
+                          color: "var(--success-700)",
+                          lineHeight: "1.5",
+                        }}
+                      >
+                        <span>✓</span>
+                        <span>{str}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <h4 style={{ margin: "0 0 14px 0", fontSize: "0.9375rem", color: "var(--text-primary)", fontWeight: 700 }}>
                 💡 High-Priority ATS Recommendations
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                {suggestions.map((sug, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                      padding: "12px",
-                      borderRadius: "var(--radius-md)",
-                      background: "var(--surface-secondary)",
-                      border: "1px solid var(--border-light)",
-                      fontSize: "0.8125rem",
-                      color: "var(--text-secondary)",
-                      lineHeight: "1.5",
-                    }}
-                  >
-                    <span style={{ color: "var(--primary-600)", fontWeight: 700 }}>{i + 1}.</span>
-                    <span>{sug}</span>
-                  </div>
-                ))}
+                {suggestions.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+                    Analyze your resume to receive tailored ATS improvement recommendations.
+                  </p>
+                ) : (
+                  suggestions.map((sug, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: "10px",
+                        padding: "12px",
+                        borderRadius: "var(--radius-md)",
+                        background: "var(--surface-secondary)",
+                        border: "1px solid var(--border-light)",
+                        fontSize: "0.8125rem",
+                        color: "var(--text-secondary)",
+                        lineHeight: "1.5",
+                      }}
+                    >
+                      <span style={{ color: "var(--primary-600)", fontWeight: 700 }}>{i + 1}.</span>
+                      <span>{sug}</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

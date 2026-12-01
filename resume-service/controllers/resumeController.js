@@ -21,10 +21,18 @@ async function analyzeResume(req, res) {
     const userId = req.user ? req.user.id : null;
     const { resumeText, targetRole = "Full Stack Developer" } = req.body;
 
-    if (!resumeText || resumeText.trim().length < 30) {
+    if (!resumeText || typeof resumeText !== "string" || resumeText.trim().length < 50) {
       return res.status(400).json({
         success: false,
-        message: "Please provide a valid resume text (at least 30 characters).",
+        message: "Please provide a valid resume text (at least 50 characters and 15 words).",
+      });
+    }
+
+    const words = resumeText.trim().split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w));
+    if (words.length < 15) {
+      return res.status(400).json({
+        success: false,
+        message: "Input does not look like a complete resume. Please paste at least 15 words including your skills, education, or experience.",
       });
     }
 
