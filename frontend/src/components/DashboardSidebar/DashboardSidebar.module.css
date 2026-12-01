@@ -99,14 +99,14 @@
 }
 
 .navItemActive {
-  color: var(--primary-700);
-  background: var(--primary-100);
+  color: #6b46c1;
+  background: #f5f3ff;
   font-weight: 600;
 }
 
 .navItemActive:hover {
-  background: var(--primary-100);
-  color: var(--primary-700);
+  background: #ede9fe;
+  color: #5b37b0;
 }
 
 .navIcon {

@@ -3,17 +3,17 @@
 
 /* ===== CSS RESET & THEME DESIGN TOKENS ===== */
 :root {
-  /* Primary palette - Vibrant Indigo-Violet */
-  --primary-50: #eef2ff;
-  --primary-100: #e0e7ff;
-  --primary-200: #c7d2fe;
-  --primary-300: #a5b4fc;
-  --primary-400: #818cf8;
-  --primary-500: #6366f1;
-  --primary-600: #4f46e5;
-  --primary-700: #4338ca;
-  --primary-800: #3730a3;
-  --primary-900: #312e81;
+  /* Primary palette - Clean SaaS Violet (Papers Aesthetic) */
+  --primary-50: #f5f3ff;
+  --primary-100: #ede9fe;
+  --primary-200: #ddd6fe;
+  --primary-300: #c4b5fd;
+  --primary-400: #a78bfa;
+  --primary-500: #7c3aed;
+  --primary-600: #6b46c1;
+  --primary-700: #5b37b0;
+  --primary-800: #4c1d95;
+  --primary-900: #3b0764;
 
   /* Accent palette - Warm Coral & Rose */
   --accent-50: #fff1f2;
@@ -71,33 +71,33 @@
 
   /* Surfaces & Semantic Backgrounds */
   --surface-primary: #ffffff;
-  --surface-secondary: #f8fafc;
-  --surface-tertiary: #f1f5f9;
+  --surface-secondary: #f5f6fa;
+  --surface-tertiary: #eef0f6;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.85);
-  --surface-glass-border: rgba(226, 232, 240, 0.8);
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-glass-border: rgba(234, 236, 240, 0.9);
   --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --bg-secondary: #f8fafc;
-  --bg-subtle: #f1f5f9;
+  --bg-card-hover: #fafbfe;
+  --bg-secondary: #f5f6fa;
+  --bg-subtle: #eef0f6;
 
   /* Text Colors */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-primary: #1e202c;
+  --text-secondary: #6e7191;
   --text-tertiary: #64748b;
-  --text-muted: #64748b;
+  --text-muted: #6e7191;
   --text-subtle: #94a3b8;
   --text-inverse: #ffffff;
-  --text-link: #4f46e5;
+  --text-link: #6b46c1;
 
   /* Borders */
-  --border-light: #e2e8f0;
-  --border-default: #cbd5e1;
-  --border-color: #e2e8f0;
-  --border-focus: #6366f1;
+  --border-light: #eaecf0;
+  --border-default: #d0d5dd;
+  --border-color: #eaecf0;
+  --border-focus: #6b46c1;
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  --gradient-primary: linear-gradient(135deg, #6b46c1 0%, #7c3aed 100%);
   --gradient-accent: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
   --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --gradient-warm: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -308,14 +308,15 @@ ul, ol {
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
+  background: #6b46c1;
   color: var(--text-inverse);
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 4px 12px rgba(107, 70, 193, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
+  background: #5b37b0;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 6px 18px rgba(107, 70, 193, 0.3);
 }
 
 .btn-primary:active:not(:disabled) {
