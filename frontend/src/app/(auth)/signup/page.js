@@ -435,20 +435,6 @@ export default function SignupPage() {
             Create your free profile to unlock AI skill-gap insights, resume ATS
             scoring, and mentor-guided learning paths.
           </p>
-          <div className={styles.visualStats}>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>50K+</span>
-              <span className={styles.visualStatLabel}>Students</span>
-            </div>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>95%</span>
-              <span className={styles.visualStatLabel}>Match Rate</span>
-            </div>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>Free</span>
-              <span className={styles.visualStatLabel}>To Start</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

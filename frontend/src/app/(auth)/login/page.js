@@ -356,20 +356,6 @@ export default function LoginPage() {
             Pick up right where you left off. Your personalized roadmap, skill
             insights, and opportunities are ready.
           </p>
-          <div className={styles.visualStats}>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>50K+</span>
-              <span className={styles.visualStatLabel}>Active Users</span>
-            </div>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>200+</span>
-              <span className={styles.visualStatLabel}>Career Paths</span>
-            </div>
-            <div className={styles.visualStat}>
-              <span className={styles.visualStatNumber}>10K+</span>
-              <span className={styles.visualStatLabel}>Opportunities</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
