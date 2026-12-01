@@ -18,13 +18,11 @@ export default function LoginPage() {
     if (error) setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const performLogin = async (email, password) => {
     setError("");
     setLoading(true);
-
     try {
-      const res = await api.login({ email: formData.email, password: formData.password });
+      const res = await api.login({ email, password });
       if (res.success && res.data?.accessToken) {
         localStorage.setItem("token", res.data.accessToken);
         localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -39,6 +37,16 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await performLogin(formData.email, formData.password);
+  };
+
+  const handleQuickLogin = async (email, password) => {
+    setFormData({ email, password });
+    await performLogin(email, password);
   };
 
   return (
@@ -145,6 +153,40 @@ export default function LoginPage() {
           <button type="submit" className={styles.submitBtn} disabled={loading}>
             {loading ? "Signing In..." : "Sign In"}
           </button>
+
+          {process.env.NODE_ENV === "development" && (
+            <div style={{ marginTop: "4px", padding: "12px", borderRadius: "var(--radius-md)", background: "var(--surface-secondary)", border: "1px dashed var(--primary-300)" }}>
+              <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary-700)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                ⚡ Dev Quick Login
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickLogin("student@gmail.com", "12345678")}
+                  className="btn btn-outline btn-sm"
+                >
+                  🎓 Student
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickLogin("mentor@gmail.com", "12345678")}
+                  className="btn btn-outline btn-sm"
+                >
+                  🧑‍🏫 Mentor
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleQuickLogin("admin@pathfinder.ai", "Admin@123456")}
+                  className="btn btn-outline btn-sm"
+                >
+                  🛡️ Admin
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className={styles.divider}>
             <span className={styles.dividerLine}></span>
