@@ -42,9 +42,10 @@ export default function SignupPage() {
       if (res.success && res.data?.accessToken) {
         localStorage.setItem("token", res.data.accessToken);
         localStorage.setItem("user", JSON.stringify(res.data.user));
-        setSuccess("Account created successfully! Redirecting to dashboard...");
+        setSuccess("Account created successfully! Redirecting...");
+        const role = res.data.user?.role;
         setTimeout(() => {
-          router.push("/dashboard");
+          router.push(role === "mentor" ? "/mentor" : "/dashboard");
         }, 1000);
       } else {
         setError(res.message || "Failed to create account. Please try again.");

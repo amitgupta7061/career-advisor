@@ -98,6 +98,8 @@ export const api = {
   // Opportunities
   getOpportunities: (params = "") => request(`/opportunities${params}`),
   getOpportunityDetail: (id) => request(`/opportunities/detail/${id}`),
+  createOpportunity: (body) => request("/opportunities", { method: "POST", body: JSON.stringify(body) }),
+  deleteOpportunity: (id) => request(`/opportunities/${id}`, { method: "DELETE" }),
   getMatchingOpportunities: () => request("/opportunities/match/me"),
   bookmarkOpportunity: (id) => request(`/opportunities/${id}/bookmark`, { method: "POST" }),
   unbookmarkOpportunity: (id) => request(`/opportunities/${id}/bookmark`, { method: "DELETE" }),
@@ -120,4 +122,21 @@ export const api = {
   deleteGoal: (id) => request(`/progress/goals/${id}`, { method: "DELETE" }),
   getBadges: () => request("/progress/badges"),
   logActivity: (body) => request("/progress/activities", { method: "POST", body: JSON.stringify(body) }),
+
+  // Admin
+  adminGetUsers: () => request("/auth/admin/users"),
+  adminUpdateUser: (id, body) => request(`/auth/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  adminAssignMentor: (body) => request("/auth/admin/mentor-assignments", { method: "POST", body: JSON.stringify(body) }),
+  adminGetAnalytics: () => request("/auth/admin/analytics"),
+  adminCreateCareerRole: (body) => request("/career/roles", { method: "POST", body: JSON.stringify(body) }),
+  adminDeleteCareerRole: (id) => request(`/career/roles/${id}`, { method: "DELETE" }),
+  adminCreateCourse: (body) => request("/learning/courses", { method: "POST", body: JSON.stringify(body) }),
+  adminDeleteCourse: (id) => request(`/learning/courses/${id}`, { method: "DELETE" }),
+
+  // Mentor
+  mentorGetOverview: () => request("/auth/mentor/overview"),
+  mentorGetStudents: () => request("/auth/mentor/students"),
+  mentorGetStudentDetail: (studentId) => request(`/auth/mentor/students/${studentId}`),
+  mentorGetFeedback: () => request("/auth/mentor/feedback"),
+  mentorSendFeedback: (body) => request("/auth/mentor/feedback", { method: "POST", body: JSON.stringify(body) }),
 };

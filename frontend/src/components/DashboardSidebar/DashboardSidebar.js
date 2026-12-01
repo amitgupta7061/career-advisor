@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styles from "./DashboardSidebar.module.css";
 
 const NAV_ITEMS = [
@@ -70,14 +70,51 @@ const NAV_ITEMS = [
   },
 ];
 
+const ADMIN_NAV_ITEMS = [
+  {
+    name: "Admin Overview",
+    href: "/dashboard",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+    ),
+  },
+  {
+    name: "Manage Opportunities",
+    href: "/dashboard/opportunities",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    ),
+  },
+];
+
 export default function DashboardSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userRole] = useState(() => {
+    try {
+      if (typeof window === "undefined") return "student";
+      const u = JSON.parse(localStorage.getItem("user") || "null");
+      return u?.role || "student";
+    } catch {
+      return "student";
+    }
+  });
+  const isAdmin = userRole === "admin";
+  const navItems = isAdmin ? ADMIN_NAV_ITEMS : NAV_ITEMS;
 
-  // Close mobile drawer on route change
+  // Keep admin in /admin and mentor in /mentor
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+    if (userRole === "admin") {
+      router.replace("/admin");
+    } else if (userRole === "mentor") {
+      router.replace("/mentor");
+    }
+  }, [userRole, router]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -119,14 +156,14 @@ export default function DashboardSidebar() {
         </div>
         <div className={styles.brandInfo}>
           <span className={styles.logoText}>PathFinder</span>
-          <span className={styles.badgePro}>AI Student Suite</span>
+          <span className={styles.badgePro}>{isAdmin ? "Admin Console" : "AI Student Suite"}</span>
         </div>
       </Link>
 
-      <div className={styles.navSectionLabel}>NAVIGATION</div>
+      <div className={styles.navSectionLabel}>{isAdmin ? "ADMINISTRATION" : "NAVIGATION"}</div>
 
       <nav className={styles.sidebarNav} aria-label="Dashboard Navigation">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link

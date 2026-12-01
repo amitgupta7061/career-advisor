@@ -8,6 +8,9 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 const authRoutes = require("./routes/authRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const mentorRoutes = require("./routes/mentorRoutes");
+const { ensureAdminUser } = require("./services/adminSeedService");
 
 const app = express();
 const PORT = Number(process.env.PORT || process.env.AUTH_SERVICE_PORT || 5001);
@@ -32,6 +35,8 @@ app.get("/health", (req, res) => {
 });
 
 // ─── Routes ────────────────────────────────────────────────────
+app.use("/api/auth/admin", adminRoutes);
+app.use("/api/auth/mentor", mentorRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 
@@ -56,4 +61,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`\n🔐 Auth Service running on http://localhost:${PORT}`);
   console.log(`   Routes: /api/auth/register, /api/auth/login, /api/auth/me\n`);
+  ensureAdminUser();
 });

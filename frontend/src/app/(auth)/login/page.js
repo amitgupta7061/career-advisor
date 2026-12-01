@@ -28,7 +28,8 @@ export default function LoginPage() {
       if (res.success && res.data?.accessToken) {
         localStorage.setItem("token", res.data.accessToken);
         localStorage.setItem("user", JSON.stringify(res.data.user));
-        router.push("/dashboard");
+        const role = res.data.user?.role;
+        router.push(role === "admin" ? "/admin" : role === "mentor" ? "/mentor" : "/dashboard");
       } else {
         setError(res.message || "Invalid credentials. Please register first if you don't have an account.");
       }
