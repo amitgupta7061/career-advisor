@@ -5,7 +5,7 @@ class GeminiProvider extends BaseAIProvider {
   constructor(config = {}) {
     super("Google Gemini", config);
     this.apiKey = config.apiKey || process.env.GEMINI_API_KEY;
-    this.model = config.model || process.env.GEMINI_MODEL || "gemini-1.5-flash";
+    this.model = config.model || process.env.GEMINI_MODEL || "gemini-2.5-flash";
   }
 
   isAvailable() {
