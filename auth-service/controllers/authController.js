@@ -122,7 +122,7 @@ async function login(req, res) {
 
     // Find user
     const [user] = await sql`
-      SELECT id, first_name, last_name, email, password_hash, role, avatar_url
+      SELECT id, first_name, last_name, email, password_hash, role, avatar_url, COALESCE(is_active, true) AS is_active
       FROM users WHERE email = ${email}
     `;
 
@@ -130,6 +130,13 @@ async function login(req, res) {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password.",
+      });
+    }
+
+    if (user.is_active === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated by an administrator.",
       });
     }
 
@@ -153,18 +160,22 @@ async function login(req, res) {
       VALUES (${user.id}, ${refreshToken}, ${tokenHash}, ${expiresAt})
     `;
 
-    // Cache session (optional)
+    // Cache session (optional — never fail login if Redis is unavailable)
     const redis = getRedis();
     if (redis) {
-      await redis.set(
-        `session:${user.id}`,
-        JSON.stringify({
-          id: user.id,
-          email: user.email,
-          role: user.role,
-        }),
-        { ex: 3600 }
-      );
+      try {
+        await redis.set(
+          `session:${user.id}`,
+          JSON.stringify({
+            id: user.id,
+            email: user.email,
+            role: user.role,
+          }),
+          { ex: 3600 }
+        );
+      } catch (redisErr) {
+        console.warn("⚠️ Redis session cache skipped:", redisErr.message);
+      }
     }
 
     res.json({
