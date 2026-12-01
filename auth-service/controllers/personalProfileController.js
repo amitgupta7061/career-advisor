@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getOrCreateStudentProfile } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/me
@@ -22,14 +23,15 @@ async function getMyProfile(req, res) {
     const profile = await getOrCreateStudentProfile(userId);
     const profileId = profile.id;
 
-    // Fetch sub-entities in parallel
-    const [academics, skills, preferences, projects, experiences, certifications] = await Promise.all([
+    // Fetch sub-entities and recalculate completeness in parallel
+    const [academics, skills, preferences, projects, experiences, certifications, completeness] = await Promise.all([
       sql`SELECT * FROM student_academics WHERE student_profile_id = ${profileId} ORDER BY graduation_year DESC NULLS LAST, created_at DESC`,
       sql`SELECT * FROM student_skills WHERE student_profile_id = ${profileId} ORDER BY skill_category, skill_name`,
       sql`SELECT * FROM student_career_preferences WHERE student_profile_id = ${profileId} LIMIT 1`,
       sql`SELECT * FROM student_projects WHERE student_profile_id = ${profileId} ORDER BY start_date DESC NULLS LAST, created_at DESC`,
       sql`SELECT * FROM student_experiences WHERE student_profile_id = ${profileId} ORDER BY start_date DESC NULLS LAST, created_at DESC`,
       sql`SELECT * FROM student_certifications WHERE student_profile_id = ${profileId} ORDER BY issue_date DESC NULLS LAST, created_at DESC`,
+      calculateProfileCompleteness(profileId),
     ]);
 
     res.json({
@@ -54,7 +56,8 @@ async function getMyProfile(req, res) {
           linkedinUrl: profile.linkedin_url,
           githubUrl: profile.github_url,
           portfolioUrl: profile.portfolio_url,
-          profileCompleteness: profile.profile_completeness || 0,
+          profileCompleteness: completeness.score,
+          completenessBreakdown: completeness.breakdown,
         },
         academics,
         skills,
@@ -118,10 +121,12 @@ async function updatePersonalProfile(req, res) {
       RETURNING *
     `;
 
+    const completeness = await calculateProfileCompleteness(profile.id);
+
     res.json({
       success: true,
       message: "Personal profile updated successfully.",
-      data: updated,
+      data: { ...updated, profile_completeness: completeness.score },
     });
   } catch (error) {
     console.error("Update personal profile error:", error);

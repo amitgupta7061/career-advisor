@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getStudentProfileId } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/academics
@@ -57,6 +58,7 @@ async function addAcademic(req, res) {
       RETURNING *
     `;
 
+    await calculateProfileCompleteness(profileId);
     res.status(201).json({ success: true, message: "Academic record added.", data: record });
   } catch (error) {
     console.error("Add academic error:", error);
@@ -104,6 +106,7 @@ async function updateAcademic(req, res) {
       return res.status(404).json({ success: false, message: "Academic record not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Academic record updated.", data: updated });
   } catch (error) {
     console.error("Update academic error:", error);
@@ -131,6 +134,7 @@ async function deleteAcademic(req, res) {
       return res.status(404).json({ success: false, message: "Academic record not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Academic record deleted successfully." });
   } catch (error) {
     console.error("Delete academic error:", error);

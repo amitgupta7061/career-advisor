@@ -4,16 +4,16 @@
   min-height: 100vh;
   background: var(--surface-secondary);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ===== MAIN CONTENT WRAPPER ===== */
 .mainContent {
   flex: 1;
+  margin-left: 270px;
   padding: 32px 40px;
-  max-width: 1400px;
-  width: 100%;
-  margin: 0 auto;
+  max-width: calc(1400px + 270px);
+  width: calc(100% - 270px);
   min-width: 0; /* Prevents flex children from overflowing */
 }
 
@@ -418,6 +418,9 @@
   }
 
   .mainContent {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
     padding: 20px 16px;
   }
 

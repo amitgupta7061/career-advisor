@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getStudentProfileId } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/experiences
@@ -50,6 +51,7 @@ async function addExperience(req, res) {
       RETURNING *
     `;
 
+    await calculateProfileCompleteness(profileId);
     res.status(201).json({ success: true, message: "Experience record added successfully.", data: exp });
   } catch (error) {
     console.error("Add experience error:", error);
@@ -90,6 +92,7 @@ async function updateExperience(req, res) {
       return res.status(404).json({ success: false, message: "Experience record not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Experience record updated successfully.", data: updated });
   } catch (error) {
     console.error("Update experience error:", error);
@@ -116,6 +119,7 @@ async function deleteExperience(req, res) {
       return res.status(404).json({ success: false, message: "Experience record not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Experience record removed successfully." });
   } catch (error) {
     console.error("Delete experience error:", error);

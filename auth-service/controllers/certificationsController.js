@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getStudentProfileId } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/certifications
@@ -48,6 +49,7 @@ async function addCertification(req, res) {
       RETURNING *
     `;
 
+    await calculateProfileCompleteness(profileId);
     res.status(201).json({ success: true, message: "Certification added successfully.", data: cert });
   } catch (error) {
     console.error("Add certification error:", error);
@@ -86,6 +88,7 @@ async function updateCertification(req, res) {
       return res.status(404).json({ success: false, message: "Certification not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Certification updated successfully.", data: updated });
   } catch (error) {
     console.error("Update certification error:", error);
@@ -112,6 +115,7 @@ async function deleteCertification(req, res) {
       return res.status(404).json({ success: false, message: "Certification not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Certification removed successfully." });
   } catch (error) {
     console.error("Delete certification error:", error);

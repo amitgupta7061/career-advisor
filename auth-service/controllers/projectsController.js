@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getStudentProfileId } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/projects
@@ -51,6 +52,7 @@ async function addProject(req, res) {
       RETURNING *
     `;
 
+    await calculateProfileCompleteness(profileId);
     res.status(201).json({ success: true, message: "Project added successfully.", data: project });
   } catch (error) {
     console.error("Add project error:", error);
@@ -92,6 +94,7 @@ async function updateProject(req, res) {
       return res.status(404).json({ success: false, message: "Project not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Project updated successfully.", data: updated });
   } catch (error) {
     console.error("Update project error:", error);
@@ -118,6 +121,7 @@ async function deleteProject(req, res) {
       return res.status(404).json({ success: false, message: "Project not found or unauthorized." });
     }
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Project deleted successfully." });
   } catch (error) {
     console.error("Delete project error:", error);

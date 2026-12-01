@@ -1,5 +1,6 @@
 const { getDb } = require("../config/db");
 const { getStudentProfileId } = require("../services/profileService");
+const { calculateProfileCompleteness } = require("../services/completenessService");
 
 /**
  * GET /api/profile/preferences
@@ -73,6 +74,7 @@ async function updatePreferences(req, res) {
       RETURNING *
     `;
 
+    await calculateProfileCompleteness(profileId);
     res.json({ success: true, message: "Career preferences updated successfully.", data: saved });
   } catch (error) {
     console.error("Update preferences error:", error);

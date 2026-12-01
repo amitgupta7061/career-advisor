@@ -1,10 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import styles from "../dashboard.module.css";
 import DashboardSidebar from "@/components/DashboardSidebar/DashboardSidebar";
 import { api } from "@/lib/api";
 
 export default function StudentProfilePage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("personal");
   const [, setLoading] = useState(true);
   const [profileData, setProfileData] = useState(null);
@@ -71,8 +73,15 @@ export default function StudentProfilePage() {
   });
 
   useEffect(() => {
+    try {
+      const u = JSON.parse(localStorage.getItem("user") || "null");
+      if (u?.role === "admin") {
+        router.replace("/dashboard");
+        return;
+      }
+    } catch {}
     loadProfile();
-  }, []);
+  }, [router]);
 
   async function loadProfile() {
     setLoading(true);
@@ -121,7 +130,7 @@ export default function StudentProfilePage() {
     try {
       const res = await api.addSkill(newSkill);
       if (res.success) {
-        setMessage({ type: "success", text: "Skill added!" });
+        setMessage({ type: "success", text: res.message || "Skill added!" });
         setNewSkill({ skillName: "", skillCategory: "technical", proficiencyLevel: "intermediate", yearsOfExperience: 1 });
         loadProfile();
       }
@@ -496,7 +505,7 @@ export default function StudentProfilePage() {
                   <label style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "4px", fontWeight: 600 }}>Skill Name</label>
                   <input
                     type="text"
-                    placeholder="e.g. Python, Docker, Communication"
+                    placeholder="e.g. cpp, java, go (comma-separated for multiple)"
                     value={newSkill.skillName}
                     onChange={(e) => setNewSkill({ ...newSkill, skillName: e.target.value })}
                     required
