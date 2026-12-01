@@ -5,7 +5,7 @@ class OpenRouterProvider extends BaseAIProvider {
   constructor(config = {}) {
     super("OpenRouter", config);
     this.apiKey = config.apiKey || process.env.OPENROUTER_API_KEY;
-    this.model = config.model || process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
+    this.model = config.model || process.env.OPENROUTER_MODEL || "openrouter/free";
   }
 
   isAvailable() {
