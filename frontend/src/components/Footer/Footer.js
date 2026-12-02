@@ -13,17 +13,13 @@ export default function Footer() {
             <Link href="/" className={styles.footerLogo}>
               <div className={styles.logoIcon}>
                 <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-                  <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" fill="url(#footerLogoGrad)" />
-                  <path d="M14 10C15.6569 10 17 11.3431 17 13C17 14.6569 15.6569 16 14 16C12.3431 16 11 14.6569 11 13C11 11.3431 12.3431 10 14 10Z" fill="white"/>
-                  <path d="M14 16V22" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                  <defs>
-                    <linearGradient id="footerLogoGrad" x1="2" y1="2" x2="26" y2="26">
-                      <stop stopColor="#6366f1"/><stop offset="1" stopColor="#a855f7"/>
-                    </linearGradient>
-                  </defs>
+                  <circle cx="14" cy="14" r="10.5" stroke="#6b46c1" strokeWidth="2.2" />
+                  <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#6b46c1" />
+                  <circle cx="14" cy="14" r="1.8" fill="#ffffff" />
+                  <circle cx="21.5" cy="6.5" r="2.2" fill="#d53f8c" />
                 </svg>
               </div>
-              <span className={styles.logoText}>Path<span className={styles.logoHighlight}>Finder</span></span>
+              <span className={styles.logoText}>MERI<span className={styles.logoHighlight}>DIAN</span></span>
             </Link>
             <p className={styles.footerDesc}>
               AI-powered career guidance that adapts to your unique journey. Discover your perfect career path today.
@@ -70,7 +66,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className={styles.footerBottom}>
           <p className={styles.copyright}>
-            © 2026 PathFinder AI. All rights reserved.
+            © 2026 Meridian. All rights reserved.
           </p>
           <div className={styles.bottomLinks}>
             <Link href="/info/terms" className={styles.bottomLink}>Terms</Link>

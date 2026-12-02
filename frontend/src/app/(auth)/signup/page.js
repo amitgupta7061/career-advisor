@@ -68,25 +68,14 @@ export default function SignupPage() {
         <Link href="/" className={styles.authLogo}>
           <div className={styles.authLogoIcon}>
             <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
-              <path d="M14 4L25 10L14 16L3 10L14 4Z" fill="#6b46c1" />
-              <path
-                d="M3 15L14 21L25 15"
-                stroke="#6b46c1"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M3 19.5L14 25.5L25 19.5"
-                stroke="#9f7aea"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              <circle cx="14" cy="14" r="10.5" stroke="#6b46c1" strokeWidth="2.2" />
+              <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#6b46c1" />
+              <circle cx="14" cy="14" r="1.8" fill="#ffffff" />
+              <circle cx="21.5" cy="6.5" r="2.2" fill="#d53f8c" />
             </svg>
           </div>
           <span className={styles.authLogoText}>
-            PATH<span className={styles.authLogoHighlight}>FINDER</span>
+            MERI<span className={styles.authLogoHighlight}>DIAN</span>
           </span>
         </Link>
 

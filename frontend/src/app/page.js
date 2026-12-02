@@ -7,8 +7,8 @@ import styles from "./landing.module.css";
 
 const FAQS = [
   {
-    q: "How does PathFinder AI match me with career roles?",
-    a: "PathFinder evaluates your verified technical skills, soft skills, academics, projects, and career preferences using both deterministic skill-benchmark scoring and AI reasoning to rank the best-fit tech roles.",
+    q: "How does Meridian match me with career roles?",
+    a: "Meridian evaluates your verified technical skills, soft skills, academics, projects, and career preferences using both deterministic skill-benchmark scoring and AI reasoning to rank the best-fit tech roles.",
   },
   {
     q: "How does the AI-Powered Skill Gap Analysis work?",
@@ -44,7 +44,7 @@ export default function Home() {
   const handleNewsletter = (e) => {
     e.preventDefault();
     if (!newsletterEmail.trim()) return;
-    setNewsletterMsg(`Subscribed ${newsletterEmail.trim()} to PathFinder career updates!`);
+    setNewsletterMsg(`Subscribed ${newsletterEmail.trim()} to Meridian career updates!`);
     setNewsletterEmail("");
   };
 
@@ -58,10 +58,10 @@ export default function Home() {
           <div className={styles.heroContent}>
             <h1 className={styles.heroKicker}>
               Welcome To
-              <span className={styles.heroBrand}>PATHFINDER</span>
+              <span className={styles.heroBrand}>MERIDIAN</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              &ldquo;PathFinder&rdquo; is an AI-powered platform to discover your ideal tech career, analyze skill gaps, build personalized learning roadmaps, and land top opportunities.
+              &ldquo;Meridian&rdquo; is an AI-powered platform to discover your ideal tech career, analyze skill gaps, build personalized learning roadmaps, and land top opportunities.
             </p>
             <div className={styles.heroActions}>
               <Link href="/signup" className="btn btn-primary">
@@ -265,7 +265,7 @@ export default function Home() {
           <div className={styles.sectionHeader} style={{ marginBottom: "36px" }}>
             <h2 className={styles.sectionTitle}>Contact &amp; Mentorship</h2>
             <p className={styles.sectionSubtitle}>
-              Book a guided career review or pick a topic to get started with a PathFinder Mentor.
+              Book a guided career review or pick a topic to get started with a Meridian Mentor.
             </p>
           </div>
 

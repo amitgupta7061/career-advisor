@@ -70,7 +70,7 @@ const INFO_PAGES = {
     category: "Product",
     title: "Integrations & AI Providers",
     subtitle:
-      "PathFinder AI connects with modern LLM providers and document parsers to keep resume and roadmap analysis fast and resilient.",
+      "Meridian connects with modern LLM providers and document parsers to keep resume and roadmap analysis fast and resilient.",
     sections: [
       {
         heading: "Multi-Provider AI Engine",
@@ -173,7 +173,7 @@ const INFO_PAGES = {
     category: "Resources",
     title: "Skill Library",
     subtitle:
-      "Explore the core technical and professional competencies mapped across PathFinder AI career tracks.",
+      "Explore the core technical and professional competencies mapped across Meridian career tracks.",
     sections: [
       {
         heading: "Software & Web Engineering",
@@ -223,13 +223,13 @@ const INFO_PAGES = {
   },
   about: {
     category: "Company",
-    title: "About PathFinder AI",
+    title: "About Meridian",
     subtitle:
       "We help students and early-career builders turn uncertain career choices into clear, measurable learning roadmaps.",
     sections: [
       {
         heading: "Our Mission",
-        text: "Choosing a career path and preparing for technical roles shouldn't feel like guesswork. PathFinder AI combines structured skill benchmarks, resume analysis, and mentor guidance in one focused workspace.",
+        text: "Choosing a career path and preparing for technical roles shouldn't feel like guesswork. Meridian combines structured skill benchmarks, resume analysis, and mentor guidance in one focused workspace.",
         bullets: [
           "Clarity over noise: actionable skill gaps instead of generic advice",
           "Built for collaboration between students and faculty mentors",
@@ -237,7 +237,7 @@ const INFO_PAGES = {
         ],
       },
       {
-        heading: "Who Uses PathFinder AI",
+        heading: "Who Uses Meridian",
         text: "The platform supports three dedicated workflows tailored to each stage of academic and career mentoring.",
         bullets: [
           "Students preparing resumes, portfolios, and internship applications",
@@ -265,7 +265,7 @@ const INFO_PAGES = {
   },
   careers: {
     category: "Company",
-    title: "Careers at PathFinder AI",
+    title: "Careers at Meridian",
     subtitle:
       "We care about clean software engineering, thoughtful design, and empowering learners everywhere.",
     sections: [
@@ -284,7 +284,7 @@ const INFO_PAGES = {
     category: "Legal",
     title: "Privacy Policy",
     subtitle:
-      "How PathFinder AI handles your account details, uploaded resumes, and career roadmap data.",
+      "How Meridian handles your account details, uploaded resumes, and career roadmap data.",
     sections: [
       {
         heading: "Data We Collect",
@@ -309,7 +309,7 @@ const INFO_PAGES = {
     category: "Legal",
     title: "Terms of Service",
     subtitle:
-      "Guidelines for using the PathFinder AI platform responsibly.",
+      "Guidelines for using the Meridian platform responsibly.",
     sections: [
       {
         heading: "Acceptable Use",
@@ -326,11 +326,11 @@ const INFO_PAGES = {
     category: "Legal",
     title: "Cookie & Storage Policy",
     subtitle:
-      "Information about session storage and cookies used by PathFinder AI.",
+      "Information about session storage and cookies used by Meridian.",
     sections: [
       {
         heading: "Essential Session Storage",
-        text: "PathFinder AI uses browser storage strictly for authentication state and user preferences so you stay signed in securely.",
+        text: "Meridian uses browser storage strictly for authentication state and user preferences so you stay signed in securely.",
         bullets: [
           "Access token & user role state stored for authenticated API requests",
           "No third-party advertising trackers",
@@ -441,7 +441,7 @@ export default async function InfoPage({ params }) {
               <div className={styles.ctaBanner}>
                 <div>
                   <h3 className={styles.ctaTitle}>
-                    Ready to explore PathFinder AI?
+                    Ready to explore Meridian?
                   </h3>
                   <p className={styles.ctaDesc}>
                     Sign up free or return to the home page to get started.

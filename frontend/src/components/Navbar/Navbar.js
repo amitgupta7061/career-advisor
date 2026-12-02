@@ -20,29 +20,17 @@ export default function Navbar() {
         <Link href="/" className={styles.logo}>
           <div className={styles.logoIcon}>
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="10.5" stroke="#6b46c1" strokeWidth="2.2" />
               <path
-                d="M14 2L26 8V20L14 26L2 20V8L14 2Z"
-                fill="url(#logoGrad)"
-                stroke="white"
-                strokeWidth="0.5"
+                d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z"
+                fill="#6b46c1"
               />
-              <path
-                d="M14 10C15.6569 10 17 11.3431 17 13C17 14.6569 15.6569 16 14 16C12.3431 16 11 14.6569 11 13C11 11.3431 12.3431 10 14 10Z"
-                fill="white"
-              />
-              <path d="M14 16V22" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M10 18L14 16L18 18" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              <defs>
-                <linearGradient id="logoGrad" x1="2" y1="2" x2="26" y2="26">
-                  <stop stopColor="#6366f1" />
-                  <stop offset="0.5" stopColor="#8b5cf6" />
-                  <stop offset="1" stopColor="#a855f7" />
-                </linearGradient>
-              </defs>
+              <circle cx="14" cy="14" r="1.8" fill="#ffffff" />
+              <circle cx="21.5" cy="6.5" r="2.2" fill="#d53f8c" />
             </svg>
           </div>
           <span className={styles.logoText}>
-            Path<span className={styles.logoHighlight}>Finder</span>
+            MERI<span className={styles.logoHighlight}>DIAN</span>
           </span>
         </Link>
 

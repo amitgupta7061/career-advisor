@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "PathFinder AI — Your Personalized Career & Education Advisor",
+  title: "Meridian — Your Personalized Career & Skill Advisor",
   description:
     "AI-powered platform that recommends career paths, identifies skill gaps, generates personalized learning roadmaps, and discovers opportunities tailored to your profile.",
   keywords: [
