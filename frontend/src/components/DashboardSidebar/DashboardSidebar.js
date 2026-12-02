@@ -152,7 +152,7 @@ export default function DashboardSidebar() {
         </div>
         <div className={styles.brandInfo}>
           <span className={styles.logoText}>Meridian</span>
-          <span className={styles.badgePro}>{isAdmin ? "Admin Console" : "AI Student Suite"}</span>
+          {isAdmin && <span className={styles.badgePro}>Admin Console</span>}
         </div>
       </Link>
 
