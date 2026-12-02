@@ -56,6 +56,7 @@ export default function SignupPage() {
       if (res.success && res.data?.accessToken) {
         localStorage.setItem("token", res.data.accessToken);
         localStorage.setItem("user", JSON.stringify(res.data.user));
+        window.dispatchEvent(new Event("meridian-auth-change"));
         setSuccess("Account created successfully! Redirecting...");
         const role = res.data.user?.role;
         setTimeout(() => {

@@ -17,8 +17,8 @@ const subscribeAuth = (callback) => {
 const getAuthSnapshot = () => {
   try {
     const token = localStorage.getItem("token");
-    const rawUser = localStorage.getItem("user");
-    return token && rawUser ? rawUser : null;
+    if (!token) return null;
+    return localStorage.getItem("user") || "{}";
   } catch {
     return null;
   }

@@ -45,6 +45,7 @@ export default function LoginPage() {
       if (res.success && res.data?.accessToken) {
         localStorage.setItem("token", res.data.accessToken);
         localStorage.setItem("user", JSON.stringify(res.data.user));
+        window.dispatchEvent(new Event("meridian-auth-change"));
         const role = res.data.user?.role;
         router.push(
           role === "admin" ? "/admin" : role === "mentor" ? "/mentor" : "/dashboard"

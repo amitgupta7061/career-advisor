@@ -36,14 +36,15 @@
 }
 
 .logoIcon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--gradient-primary);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  background: #f5f3ff;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 2px 6px rgba(107, 70, 193, 0.1);
   transition: transform var(--transition-spring);
 }
 
