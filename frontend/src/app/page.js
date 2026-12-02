@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
@@ -36,6 +36,33 @@ export default function Home() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterMsg, setNewsletterMsg] = useState("");
 
+  const dashboardHref = useSyncExternalStore(
+    (callback) => {
+      window.addEventListener("storage", callback);
+      window.addEventListener("meridian-auth-change", callback);
+      return () => {
+        window.removeEventListener("storage", callback);
+        window.removeEventListener("meridian-auth-change", callback);
+      };
+    },
+    () => {
+      try {
+        const token = localStorage.getItem("token");
+        const rawUser = localStorage.getItem("user");
+        if (token && rawUser) {
+          const user = JSON.parse(rawUser);
+          return user?.role === "admin"
+            ? "/admin"
+            : user?.role === "mentor"
+            ? "/mentor"
+            : "/dashboard";
+        }
+      } catch {}
+      return null;
+    },
+    () => null
+  );
+
   const handleSchedule = (e) => {
     e.preventDefault();
     setScheduledMsg(`Session requested for "${topic}" on ${selectedDate} at ${selectedTime}. Sign in as a Student to connect with your assigned Mentor!`);
@@ -64,12 +91,20 @@ export default function Home() {
               &ldquo;Meridian&rdquo; is an AI-powered platform to discover your ideal tech career, analyze skill gaps, build personalized learning roadmaps, and land top opportunities.
             </p>
             <div className={styles.heroActions}>
-              <Link href="/signup" className="btn btn-primary">
-                Get Started Free
-              </Link>
-              <Link href="/login" className="btn btn-outline">
-                Login
-              </Link>
+              {dashboardHref ? (
+                <Link href={dashboardHref} className="btn btn-primary">
+                  Go to Dashboard →
+                </Link>
+              ) : (
+                <>
+                  <Link href="/signup" className="btn btn-primary">
+                    Get Started Free
+                  </Link>
+                  <Link href="/login" className="btn btn-outline">
+                    Login
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 

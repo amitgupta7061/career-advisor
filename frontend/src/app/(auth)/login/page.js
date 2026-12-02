@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "../auth.module.css";
@@ -16,6 +16,21 @@ export default function LoginPage() {
       ? ""
       : new URLSearchParams(window.location.search).get("message") || ""
   );
+
+  useEffect(() => {
+    if (notice) return;
+    try {
+      const token = localStorage.getItem("token");
+      const rawUser = localStorage.getItem("user");
+      if (token && rawUser) {
+        const user = JSON.parse(rawUser);
+        const role = user?.role;
+        router.replace(
+          role === "admin" ? "/admin" : role === "mentor" ? "/mentor" : "/dashboard"
+        );
+      }
+    } catch {}
+  }, [notice, router]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
