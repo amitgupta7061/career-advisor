@@ -1,3 +1,6 @@
+const path = require("path");
+const pdfParse = require("pdf-parse");
+const mammoth = require("mammoth");
 const { getDb } = require("../config/db");
 const aiManager = require("../adapters/aiManager");
 
@@ -12,110 +15,195 @@ const FALLBACK_ROLE_KEYWORDS = {
 };
 
 /**
+ * Shared validation, keyword lookup, AI/heuristic scoring, and DB persistence
+ */
+async function runResumeAnalysis({ userId, resumeText, targetRole = "Full Stack Developer" }) {
+  const sql = getDb();
+
+  if (!resumeText || typeof resumeText !== "string" || resumeText.trim().length < 50) {
+    const err = new Error("Please provide a valid resume text (at least 50 characters and 15 words).");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const words = resumeText.trim().split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w));
+  if (words.length < 15) {
+    const err = new Error(
+      "Input does not look like a complete resume. Please provide at least 15 words including your skills, education, or experience."
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // 1. Fetch dynamic keywords from career_roles & role_skill_requirements
+  let targetKeywords = [];
+  try {
+    const [role] = await sql`
+      SELECT id, title, required_skills, nice_to_have FROM career_roles
+      WHERE title ILIKE ${`%${targetRole}%`} OR slug ILIKE ${`%${targetRole}%`}
+      LIMIT 1
+    `;
+
+    if (role) {
+      targetKeywords = [...(role.required_skills || []), ...(role.nice_to_have || [])];
+      const reqs = await sql`SELECT skill_name FROM role_skill_requirements WHERE role_id = ${role.id}`;
+      if (reqs.length > 0) {
+        targetKeywords = [...new Set([...targetKeywords, ...reqs.map((r) => r.skill_name)])];
+      }
+    }
+  } catch (dbErr) {
+    console.warn("Could not query DB career roles for keywords:", dbErr.message);
+  }
+
+  if (targetKeywords.length === 0) {
+    const roleKey = targetRole.toLowerCase().trim();
+    targetKeywords = FALLBACK_ROLE_KEYWORDS[roleKey] || FALLBACK_ROLE_KEYWORDS["software engineer"];
+  }
+
+  // 2. Execute multi-provider AI Analysis (Gemini -> OpenRouter -> Heuristic)
+  const { analysis, providerUsed, fallbackNotice } = await aiManager.analyzeResume(
+    resumeText,
+    targetRole,
+    targetKeywords
+  );
+
+  // 3. Save to database if student is logged in
+  let savedAnalysisId = null;
+  if (userId) {
+    const [saved] = await sql`
+      INSERT INTO resume_analyses (
+        user_id, target_role, ats_score, keywords_score, formatting_score,
+        impact_score, matched_keywords, missing_keywords, action_verbs_found, feedback
+      ) VALUES (
+        ${userId},
+        ${targetRole},
+        ${analysis.atsScore},
+        ${analysis.breakdown.keywordsScore},
+        ${analysis.breakdown.formattingScore},
+        ${analysis.breakdown.impactScore},
+        ${analysis.matchedKeywords},
+        ${analysis.missingKeywords},
+        ${analysis.actionVerbsFound},
+        ${JSON.stringify({
+          ...analysis.feedback,
+          candidateInfo: analysis.candidateInfo,
+          verbsScore: analysis.breakdown.verbsScore,
+          providerUsed,
+        })}
+      )
+      RETURNING id
+    `;
+    savedAnalysisId = saved.id;
+  }
+
+  return {
+    providerUsed,
+    fallbackNotice: fallbackNotice || null,
+    data: {
+      analysisId: savedAnalysisId,
+      targetRole,
+      atsScore: analysis.atsScore,
+      breakdown: analysis.breakdown,
+      candidateInfo: analysis.candidateInfo,
+      matchedKeywords: analysis.matchedKeywords,
+      missingKeywords: analysis.missingKeywords,
+      actionVerbsFound: analysis.actionVerbsFound,
+      feedback: analysis.feedback,
+    },
+  };
+}
+
+/**
+ * Extract plain text from an uploaded PDF, DOCX, TXT, or MD buffer
+ */
+async function extractTextFromFile(file) {
+  const ext = path.extname(file.originalname || "").toLowerCase();
+  const mime = (file.mimetype || "").toLowerCase();
+
+  if (ext === ".pdf" || mime === "application/pdf") {
+    const parsed = await pdfParse(file.buffer);
+    return (parsed.text || "").trim();
+  }
+
+  if (
+    ext === ".docx" ||
+    mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    const result = await mammoth.extractRawText({ buffer: file.buffer });
+    return (result.value || "").trim();
+  }
+
+  if (ext === ".txt" || ext === ".md" || mime.startsWith("text/")) {
+    return file.buffer.toString("utf-8").trim();
+  }
+
+  const err = new Error("Unsupported file format. Please upload a PDF, DOCX, TXT, or MD resume.");
+  err.statusCode = 400;
+  throw err;
+}
+
+/**
  * POST /api/resume/analyze
  * Body: { resumeText, targetRole }
  */
 async function analyzeResume(req, res) {
   try {
-    const sql = getDb();
     const userId = req.user ? req.user.id : null;
     const { resumeText, targetRole = "Full Stack Developer" } = req.body;
+    const result = await runResumeAnalysis({ userId, resumeText, targetRole });
+    res.json({ success: true, ...result });
+  } catch (error) {
+    console.error("Resume analysis error:", error);
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Failed to analyze resume.",
+    });
+  }
+}
 
-    if (!resumeText || typeof resumeText !== "string" || resumeText.trim().length < 50) {
+/**
+ * POST /api/resume/analyze-file
+ * Multipart form-data: resume (file), targetRole (string)
+ */
+async function analyzeResumeFile(req, res) {
+  try {
+    if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: "Please provide a valid resume text (at least 50 characters and 15 words).",
+        message: "Please attach a resume file (PDF, DOCX, TXT, or MD).",
       });
     }
 
-    const words = resumeText.trim().split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w));
-    if (words.length < 15) {
+    const userId = req.user ? req.user.id : null;
+    const targetRole = req.body?.targetRole || "Full Stack Developer";
+    const extractedText = await extractTextFromFile(req.file);
+
+    if (!extractedText || extractedText.length < 50) {
       return res.status(400).json({
         success: false,
-        message: "Input does not look like a complete resume. Please paste at least 15 words including your skills, education, or experience.",
+        message:
+          "Could not extract enough readable text from this file. If it is a scanned image PDF, please paste the text or upload a text-based PDF/DOCX.",
       });
     }
 
-    // 1. Fetch dynamic keywords from career_roles & role_skill_requirements
-    let targetKeywords = [];
-    try {
-      const [role] = await sql`
-        SELECT id, title, required_skills, nice_to_have FROM career_roles
-        WHERE title ILIKE ${`%${targetRole}%`} OR slug ILIKE ${`%${targetRole}%`}
-        LIMIT 1
-      `;
-
-      if (role) {
-        targetKeywords = [...(role.required_skills || []), ...(role.nice_to_have || [])];
-        const reqs = await sql`SELECT skill_name FROM role_skill_requirements WHERE role_id = ${role.id}`;
-        if (reqs.length > 0) {
-          targetKeywords = [...new Set([...targetKeywords, ...reqs.map((r) => r.skill_name)])];
-        }
-      }
-    } catch (dbErr) {
-      console.warn("Could not query DB career roles for keywords:", dbErr.message);
-    }
-
-    if (targetKeywords.length === 0) {
-      const roleKey = targetRole.toLowerCase().trim();
-      targetKeywords = FALLBACK_ROLE_KEYWORDS[roleKey] || FALLBACK_ROLE_KEYWORDS["software engineer"];
-    }
-
-    // 2. Execute multi-provider AI Analysis (Gemini -> Groq -> Heuristic)
-    const { analysis, providerUsed, fallbackNotice } = await aiManager.analyzeResume(
-      resumeText,
+    const result = await runResumeAnalysis({
+      userId,
+      resumeText: extractedText,
       targetRole,
-      targetKeywords
-    );
-
-    // 3. Save to database if student is logged in
-    let savedAnalysisId = null;
-    if (userId) {
-      const [saved] = await sql`
-        INSERT INTO resume_analyses (
-          user_id, target_role, ats_score, keywords_score, formatting_score,
-          impact_score, matched_keywords, missing_keywords, action_verbs_found, feedback
-        ) VALUES (
-          ${userId},
-          ${targetRole},
-          ${analysis.atsScore},
-          ${analysis.breakdown.keywordsScore},
-          ${analysis.breakdown.formattingScore},
-          ${analysis.breakdown.impactScore},
-          ${analysis.matchedKeywords},
-          ${analysis.missingKeywords},
-          ${analysis.actionVerbsFound},
-          ${JSON.stringify({
-            ...analysis.feedback,
-            candidateInfo: analysis.candidateInfo,
-            verbsScore: analysis.breakdown.verbsScore,
-            providerUsed,
-          })}
-        )
-        RETURNING id
-      `;
-      savedAnalysisId = saved.id;
-    }
+    });
 
     res.json({
       success: true,
-      providerUsed,
-      fallbackNotice: fallbackNotice || null,
-      data: {
-        analysisId: savedAnalysisId,
-        targetRole,
-        atsScore: analysis.atsScore,
-        breakdown: analysis.breakdown,
-        candidateInfo: analysis.candidateInfo,
-        matchedKeywords: analysis.matchedKeywords,
-        missingKeywords: analysis.missingKeywords,
-        actionVerbsFound: analysis.actionVerbsFound,
-        feedback: analysis.feedback,
-      },
+      ...result,
+      fileName: req.file.originalname,
+      extractedText,
     });
   } catch (error) {
-    console.error("Resume analysis error:", error);
-    res.status(500).json({ success: false, message: error.message || "Failed to analyze resume." });
+    console.error("Resume file analysis error:", error);
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Failed to parse and analyze resume file.",
+    });
   }
 }
 
@@ -204,6 +292,7 @@ function enhanceBulletPoint(req, res) {
 
 module.exports = {
   analyzeResume,
+  analyzeResumeFile,
   getAnalysisHistory,
   getTargetRoles,
   enhanceBulletPoint,

@@ -6,8 +6,9 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 async function request(endpoint, options = {}) {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
@@ -113,6 +114,12 @@ export const api = {
   // Resume
   getTargetRoles: () => request("/resume/target-roles"),
   analyzeResume: (body) => request("/resume/analyze", { method: "POST", body: JSON.stringify(body) }),
+  analyzeResumeFile: (file, targetRole) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+    formData.append("targetRole", targetRole);
+    return request("/resume/analyze-file", { method: "POST", body: formData });
+  },
   getResumeHistory: () => request("/resume/history"),
   enhanceBullet: (bulletPoint) => request("/resume/enhance-bullet", { method: "POST", body: JSON.stringify({ bulletPoint }) }),
 

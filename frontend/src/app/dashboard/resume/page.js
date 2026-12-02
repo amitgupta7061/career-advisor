@@ -7,6 +7,9 @@ import { api } from "@/lib/api";
 export default function ResumePage() {
   const [targetRole, setTargetRole] = useState("Full Stack Developer");
   const [targetRolesList, setTargetRolesList] = useState([]);
+  const [inputMode, setInputMode] = useState("file"); // "file" | "text"
+  const [resumeFile, setResumeFile] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
   const [resumeText, setResumeText] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState(null);
@@ -45,7 +48,52 @@ export default function ResumePage() {
     return () => { isCurrent = false; };
   }, []);
 
+  const handleFileSelect = (file) => {
+    if (!file) return;
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    if (!["pdf", "docx", "txt", "md"].includes(ext)) {
+      setError("Unsupported file format. Please upload a PDF, DOCX, TXT, or MD resume.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Resume file is too large. Maximum allowed size is 5 MB.");
+      return;
+    }
+    setError("");
+    setResumeFile(file);
+  };
+
   const handleAnalyze = async () => {
+    if (inputMode === "file") {
+      if (!resumeFile) {
+        setError("Please select or drop a resume file (PDF, DOCX, TXT, or MD).");
+        return;
+      }
+      setAnalyzing(true);
+      setError("");
+      try {
+        const response = await api.analyzeResumeFile(resumeFile, targetRole);
+        if (response.success && response.data) {
+          setResults(response.data);
+          setAiProvider(response.providerUsed || "AI Resume Engine");
+          setFallbackNotice(response.fallbackNotice || null);
+          if (response.extractedText) {
+            setResumeText(response.extractedText);
+          }
+
+          const histRes = await api.getResumeHistory();
+          if (histRes.success && histRes.data) {
+            setHistory(histRes.data);
+          }
+        }
+      } catch (err) {
+        setError(err.message || "Failed to parse and analyze resume file.");
+      } finally {
+        setAnalyzing(false);
+      }
+      return;
+    }
+
     const trimmed = resumeText.trim();
     const words = trimmed.split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w));
     if (!trimmed || trimmed.length < 50 || words.length < 15) {
@@ -228,25 +276,162 @@ export default function ResumePage() {
                 </select>
               </div>
 
-              <div style={{ marginBottom: "8px" }}>
-                <label style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)" }}>
-                  Paste Resume Content (Text / Markdown)
-                </label>
+              {/* Mode Switcher: Upload File vs Paste Text */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "6px",
+                  padding: "4px",
+                  background: "var(--surface-secondary)",
+                  border: "1px solid var(--border-light)",
+                  borderRadius: "10px",
+                  marginBottom: "16px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => { setInputMode("file"); setError(""); }}
+                  style={{
+                    padding: "8px 12px",
+                    borderRadius: "7px",
+                    border: "none",
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    background: inputMode === "file" ? "#ffffff" : "transparent",
+                    color: inputMode === "file" ? "var(--primary-600)" : "var(--text-secondary)",
+                    boxShadow: inputMode === "file" ? "0 1px 3px rgba(15, 23, 42, 0.08)" : "none",
+                  }}
+                >
+                  Upload Resume File
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setInputMode("text"); setError(""); }}
+                  style={{
+                    padding: "8px 12px",
+                    borderRadius: "7px",
+                    border: "none",
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    background: inputMode === "text" ? "#ffffff" : "transparent",
+                    color: inputMode === "text" ? "var(--primary-600)" : "var(--text-secondary)",
+                    boxShadow: inputMode === "text" ? "0 1px 3px rgba(15, 23, 42, 0.08)" : "none",
+                  }}
+                >
+                  Paste Resume Text
+                </button>
               </div>
 
-              <textarea
-                rows={12}
-                value={resumeText}
-                onChange={(e) => setResumeText(e.target.value)}
-                placeholder="Paste your complete resume here (Education, Experience, Skills, Projects, Certifications)..."
-                className="input-field"
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.8125rem",
-                  lineHeight: "1.5",
-                  resize: "vertical",
-                }}
-              />
+              {inputMode === "file" ? (
+                <div>
+                  <label
+                    htmlFor="resumeFileInput"
+                    onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+                    onDragLeave={() => setDragActive(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragActive(false);
+                      handleFileSelect(e.dataTransfer.files?.[0]);
+                    }}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      textAlign: "center",
+                      padding: "36px 20px",
+                      borderRadius: "12px",
+                      border: `2px dashed ${dragActive ? "var(--primary-600)" : "var(--border-default)"}`,
+                      background: dragActive ? "var(--primary-50)" : "var(--surface-secondary)",
+                      cursor: "pointer",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    <input
+                      id="resumeFileInput"
+                      type="file"
+                      accept=".pdf,.docx,.txt,.md"
+                      style={{ display: "none" }}
+                      onChange={(e) => handleFileSelect(e.target.files?.[0])}
+                    />
+                    <div
+                      style={{
+                        width: "46px",
+                        height: "46px",
+                        borderRadius: "12px",
+                        background: "#ffffff",
+                        border: "1px solid var(--border-light)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "12px",
+                        color: "var(--primary-600)",
+                      }}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <span style={{ fontWeight: 700, fontSize: "0.9375rem", color: "var(--text-primary)" }}>
+                      {resumeFile ? resumeFile.name : "Click to upload or drag & drop your resume"}
+                    </span>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", marginTop: "4px" }}>
+                      {resumeFile
+                        ? `${(resumeFile.size / 1024).toFixed(1)} KB • Ready to scan`
+                        : "Supports PDF, DOCX, TXT, MD (Max 5 MB)"}
+                    </span>
+                  </label>
+
+                  {resumeFile && (
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
+                      <span style={{ fontSize: "0.75rem", color: "var(--success-700)", fontWeight: 600 }}>
+                        File attached: {resumeFile.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setResumeFile(null)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "var(--danger-600)",
+                          fontSize: "0.75rem",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Remove file
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div style={{ marginBottom: "8px" }}>
+                    <label style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                      Paste Resume Content (Text / Markdown)
+                    </label>
+                  </div>
+
+                  <textarea
+                    rows={12}
+                    value={resumeText}
+                    onChange={(e) => setResumeText(e.target.value)}
+                    placeholder="Paste your complete resume here (Education, Experience, Skills, Projects, Certifications)..."
+                    className="input-field"
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.8125rem",
+                      lineHeight: "1.5",
+                      resize: "vertical",
+                    }}
+                  />
+                </>
+              )}
 
               <button
                 onClick={handleAnalyze}
