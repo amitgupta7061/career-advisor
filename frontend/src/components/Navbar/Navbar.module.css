@@ -42,9 +42,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f3ff;
-  border: 1px solid #ede9fe;
-  box-shadow: 0 2px 6px rgba(107, 70, 193, 0.1);
+  background: #e6f7f7;
+  border: 1px solid #aee5e4;
+  box-shadow: 0 2px 6px rgba(11, 19, 43, 0.08);
   transition: transform var(--transition-spring);
 }
 

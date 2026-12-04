@@ -1,6 +1,6 @@
 .landing {
   background: #ffffff;
-  color: #18181b;
+  color: #0B132B;
   overflow-x: clip;
 }
 
@@ -28,7 +28,7 @@
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 800;
-  color: #18181b;
+  color: #0B132B;
   line-height: 1.12;
   letter-spacing: -0.025em;
 }
@@ -38,7 +38,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 3.375rem);
   font-weight: 900;
-  color: #18181b;
+  color: #0B132B;
   letter-spacing: -0.03em;
   line-height: 1.08;
   margin-bottom: 20px;
@@ -66,7 +66,7 @@
 
 /* ===== TIMELINE SECTION ("What Is It All About?") ===== */
 .aboutSection {
-  background: #f5f6fa;
+  background: #f4f7fa;
   padding: 96px 0;
 }
 
@@ -79,7 +79,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.2vw, 2.25rem);
   font-weight: 800;
-  color: #18181b;
+  color: #0B132B;
   letter-spacing: -0.02em;
   margin-bottom: 10px;
 }
@@ -132,16 +132,16 @@
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 800;
-  color: #db2777;
+  color: #5BC0BE;
 }
 
 .timelineDot {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #db2777;
-  border: 3px solid #fce7f3;
-  box-shadow: 0 0 0 3px #f5f6fa;
+  background: #5BC0BE;
+  border: 3px solid #d5f2f1;
+  box-shadow: 0 0 0 3px #f4f7fa;
 }
 
 .timelineTextRight {
@@ -158,7 +158,7 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
-  color: #18181b;
+  color: #0B132B;
   margin-bottom: 10px;
 }
 
@@ -217,13 +217,13 @@
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  color: #18181b;
+  color: #0B132B;
   cursor: pointer;
   padding: 4px 0;
 }
 
 .faqIcon {
-  color: #6366f1;
+  color: #5BC0BE;
   font-size: 1.125rem;
   font-weight: 700;
   width: 18px;
@@ -239,7 +239,7 @@
 
 /* ===== CONTACT / SCHEDULE SECTION ===== */
 .contactSection {
-  background: #f5f6fa;
+  background: #f4f7fa;
   padding: 96px 0;
 }
 
@@ -357,7 +357,7 @@
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  color: #18181b;
+  color: #0B132B;
   margin-bottom: 2px;
 }
 
@@ -369,7 +369,7 @@
 
 /* ===== NEWSLETTER SECTION ===== */
 .newsletterSection {
-  background: #f5f6fa;
+  background: #f4f7fa;
   padding: 72px 0;
   text-align: center;
 }

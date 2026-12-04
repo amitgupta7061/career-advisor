@@ -325,7 +325,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#18181b", marginBottom: "10px" }}>
+            <div style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#0B132B", marginBottom: "10px" }}>
               Preferred Date &amp; Time
             </div>
 

@@ -84,10 +84,10 @@ export default function LoginPage() {
         <Link href="/" className={styles.authLogo}>
           <div className={styles.authLogoIcon}>
             <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
-              <circle cx="14" cy="14" r="10.5" stroke="#6b46c1" strokeWidth="2.2" />
-              <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#6b46c1" />
+              <circle cx="14" cy="14" r="10.5" stroke="#1C2541" strokeWidth="2.2" />
+              <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#1C2541" />
               <circle cx="14" cy="14" r="1.8" fill="#ffffff" />
-              <circle cx="21.5" cy="6.5" r="2.2" fill="#d53f8c" />
+              <circle cx="21.5" cy="6.5" r="2.2" fill="#5BC0BE" />
             </svg>
           </div>
           <span className={styles.authLogoText}>
@@ -294,7 +294,7 @@ export default function LoginPage() {
             </button>
             <button type="button" className={styles.socialBtn}>
               <span className={styles.socialIcon}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#1e202c">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#0B132B">
                   <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                 </svg>
               </span>
@@ -314,7 +314,7 @@ export default function LoginPage() {
               fill="none"
               style={{ width: "100%", height: "auto" }}
             >
-              <circle cx="180" cy="110" r="90" fill="#f5f3ff" />
+              <circle cx="180" cy="110" r="90" fill="#e6f7f7" />
               <rect
                 x="72"
                 y="36"
@@ -325,17 +325,17 @@ export default function LoginPage() {
                 stroke="#e2e8f0"
                 strokeWidth="2"
               />
-              <rect x="94" y="56" width="84" height="10" rx="5" fill="#6b46c1" />
+              <rect x="94" y="56" width="84" height="10" rx="5" fill="#1C2541" />
               <rect x="94" y="76" width="142" height="7" rx="3.5" fill="#e2e8f0" />
               <rect x="94" y="90" width="118" height="7" rx="3.5" fill="#e2e8f0" />
               {/* Progress Bar */}
               <rect x="94" y="114" width="172" height="10" rx="5" fill="#f1f5f9" />
-              <rect x="94" y="114" width="128" height="10" rx="5" fill="#6b46c1" />
+              <rect x="94" y="114" width="128" height="10" rx="5" fill="#1C2541" />
               {/* Badges */}
-              <rect x="94" y="138" width="56" height="18" rx="9" fill="#f5f3ff" />
+              <rect x="94" y="138" width="56" height="18" rx="9" fill="#e6f7f7" />
               <rect x="158" y="138" width="68" height="18" rx="9" fill="#fdf2f8" />
               {/* Accent floating dot */}
-              <circle cx="272" cy="52" r="14" fill="#d53f8c" />
+              <circle cx="272" cy="52" r="14" fill="#5BC0BE" />
               <path
                 d="M267 52L270.5 55.5L277.5 48.5"
                 stroke="#ffffff"
@@ -344,15 +344,15 @@ export default function LoginPage() {
                 strokeLinejoin="round"
               />
               {/* Bottom character silhouette */}
-              <circle cx="88" cy="184" r="14" fill="#1e202c" />
+              <circle cx="88" cy="184" r="14" fill="#0B132B" />
               <path
                 d="M66 212C66 200 76 194 88 194C100 194 110 200 110 212"
-                fill="#6b46c1"
+                fill="#1C2541"
               />
-              <circle cx="272" cy="184" r="14" fill="#6b46c1" />
+              <circle cx="272" cy="184" r="14" fill="#1C2541" />
               <path
                 d="M250 212C250 200 260 194 272 194C284 194 294 200 294 212"
-                fill="#1e202c"
+                fill="#0B132B"
               />
             </svg>
           </div>

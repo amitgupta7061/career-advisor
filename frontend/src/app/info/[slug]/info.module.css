@@ -1,14 +1,14 @@
 .infoPage {
   min-height: 100vh;
   background: #ffffff;
-  color: #1e202c;
+  color: #0B132B;
   display: flex;
   flex-direction: column;
 }
 
 .heroHeader {
   padding: 112px 0 56px;
-  background: #f5f6fa;
+  background: #f4f7fa;
   border-bottom: 1px solid #eaecf0;
 }
 
@@ -21,9 +21,9 @@
   align-items: center;
   padding: 5px 12px;
   border-radius: 9999px;
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
-  color: #6b46c1;
+  background: #e6f7f7;
+  border: 1px solid #aee5e4;
+  color: #1C2541;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -35,7 +35,7 @@
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   font-weight: 800;
-  color: #1e202c;
+  color: #0B132B;
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin-bottom: 14px;
@@ -43,7 +43,7 @@
 
 .pageSubtitle {
   font-size: 1.0625rem;
-  color: #6e7191;
+  color: #3A506B;
   line-height: 1.7;
   max-width: 680px;
 }
@@ -63,7 +63,7 @@
 .sideNav {
   position: sticky;
   top: 96px;
-  background: #f5f6fa;
+  background: #f4f7fa;
   border: 1px solid #eaecf0;
   border-radius: 14px;
   padding: 18px;
@@ -100,12 +100,12 @@
 
 .sideLink:hover {
   background: #ffffff;
-  color: #6b46c1;
+  color: #1C2541;
 }
 
 .sideLinkActive {
   background: #ffffff;
-  color: #6b46c1;
+  color: #1C2541;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(30, 32, 44, 0.06);
 }
@@ -128,14 +128,14 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e202c;
+  color: #0B132B;
   margin-bottom: 10px;
   letter-spacing: -0.015em;
 }
 
 .sectionText {
   font-size: 0.96875rem;
-  color: #6e7191;
+  color: #3A506B;
   line-height: 1.75;
 }
 
@@ -159,14 +159,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #6b46c1;
+  background: #1C2541;
   margin-top: 8px;
   flex-shrink: 0;
 }
 
 .ctaBanner {
   margin-top: 8px;
-  background: #f5f6fa;
+  background: #f4f7fa;
   border: 1px solid #eaecf0;
   border-radius: 14px;
   padding: 28px 32px;
@@ -181,13 +181,13 @@
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1e202c;
+  color: #0B132B;
   margin-bottom: 4px;
 }
 
 .ctaDesc {
   font-size: 0.9rem;
-  color: #6e7191;
+  color: #3A506B;
 }
 
 .ctaActions {
@@ -199,7 +199,7 @@
 .primaryBtn {
   padding: 10px 20px;
   border-radius: 8px;
-  background: #6b46c1;
+  background: #1C2541;
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
@@ -208,7 +208,7 @@
 }
 
 .primaryBtn:hover {
-  background: #5b37b0;
+  background: #0B132B;
 }
 
 .secondaryBtn {
@@ -216,7 +216,7 @@
   border-radius: 8px;
   background: #ffffff;
   border: 1px solid #d0d5dd;
-  color: #1e202c;
+  color: #0B132B;
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -224,8 +224,8 @@
 }
 
 .secondaryBtn:hover {
-  border-color: #6b46c1;
-  color: #6b46c1;
+  border-color: #1C2541;
+  color: #1C2541;
 }
 
 @media (max-width: 900px) {

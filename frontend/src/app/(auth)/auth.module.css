@@ -33,20 +33,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f3ff;
-  border: 1px solid #ede9fe;
+  background: #e6f7f7;
+  border: 1px solid #d5f2f1;
 }
 
 .authLogoText {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #1e202c;
+  color: #0B132B;
   letter-spacing: -0.02em;
 }
 
 .authLogoHighlight {
-  color: #6b46c1;
+  color: #1C2541;
 }
 
 .authHeader {
@@ -57,7 +57,7 @@
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 800;
-  color: #1e202c;
+  color: #0B132B;
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin-bottom: 8px;
@@ -65,19 +65,19 @@
 
 .authSubtitle {
   font-size: 0.9375rem;
-  color: #6e7191;
+  color: #3A506B;
   line-height: 1.6;
 }
 
 .authSubtitle a {
-  color: #6b46c1;
+  color: #1C2541;
   font-weight: 600;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .authSubtitle a:hover {
-  color: #5b37b0;
+  color: #0B132B;
   text-decoration: underline;
 }
 
@@ -103,7 +103,7 @@
 .inputLabel {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #1e202c;
+  color: #0B132B;
 }
 
 .inputWrapper {
@@ -129,7 +129,7 @@
   border-radius: 8px;
   font-size: 0.9375rem;
   background: #ffffff;
-  color: #1e202c;
+  color: #0B132B;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   outline: none;
 }
@@ -140,9 +140,9 @@
 }
 
 .inputField:focus {
-  border-color: #6b46c1;
+  border-color: #1C2541;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.12);
+  box-shadow: 0 0 0 3px rgba(28, 37, 65, 0.12);
 }
 
 .inputField::placeholder {
@@ -179,34 +179,34 @@
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  color: #6e7191;
+  color: #3A506B;
   cursor: pointer;
 }
 
 .checkbox {
   width: 16px;
   height: 16px;
-  accent-color: #6b46c1;
+  accent-color: #1C2541;
   cursor: pointer;
 }
 
 .forgotLink {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #6b46c1;
+  color: #1C2541;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .forgotLink:hover {
-  color: #5b37b0;
+  color: #0B132B;
   text-decoration: underline;
 }
 
 .submitBtn {
   width: 100%;
   padding: 12px 20px;
-  background: #6b46c1;
+  background: #1C2541;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -215,14 +215,14 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-  box-shadow: 0 4px 12px rgba(107, 70, 193, 0.22);
+  box-shadow: 0 4px 12px rgba(28, 37, 65, 0.22);
   margin-top: 4px;
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #5b37b0;
+  background: #0B132B;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(107, 70, 193, 0.28);
+  box-shadow: 0 6px 18px rgba(28, 37, 65, 0.28);
 }
 
 .submitBtn:active:not(:disabled) {
@@ -239,14 +239,14 @@
   margin-top: 2px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f5f6fa;
-  border: 1px dashed #d6bcfa;
+  background: #f4f7fa;
+  border: 1px dashed #82d4d2;
 }
 
 .devQuickLabel {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #6b46c1;
+  color: #1C2541;
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -263,7 +263,7 @@
   border-radius: 7px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #1e202c;
+  color: #0B132B;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -275,9 +275,9 @@
 }
 
 .devQuickBtn:hover:not(:disabled) {
-  border-color: #6b46c1;
-  color: #6b46c1;
-  background: #f5f3ff;
+  border-color: #1C2541;
+  color: #1C2541;
+  background: #e6f7f7;
 }
 
 .devQuickBtn:disabled {
@@ -323,7 +323,7 @@
   background: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1e202c;
+  color: #0B132B;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
   text-decoration: none;
@@ -331,7 +331,7 @@
 
 .socialBtn:hover {
   border-color: #cbd5e1;
-  background: #f5f6fa;
+  background: #f4f7fa;
 }
 
 .socialIcon {
@@ -345,7 +345,7 @@
 /* Right Panel - Papers-style Visual Side */
 .authVisualPanel {
   position: relative;
-  background: #f5f6fa;
+  background: #f4f7fa;
   border-left: 1px solid #eaecf0;
   display: flex;
   align-items: center;
@@ -366,7 +366,7 @@
   position: relative;
   z-index: 1;
   text-align: center;
-  color: #1e202c;
+  color: #0B132B;
   max-width: 440px;
   width: 100%;
 }
@@ -384,7 +384,7 @@
   font-family: var(--font-display);
   font-size: 1.625rem;
   font-weight: 800;
-  color: #1e202c;
+  color: #0B132B;
   letter-spacing: -0.02em;
   margin-bottom: 10px;
   line-height: 1.25;
@@ -392,7 +392,7 @@
 
 .visualDesc {
   font-size: 0.9375rem;
-  color: #6e7191;
+  color: #3A506B;
   line-height: 1.65;
   margin-bottom: 24px;
 }
@@ -417,12 +417,12 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #6b46c1;
+  color: #1C2541;
 }
 
 .visualStatLabel {
   font-size: 0.75rem;
-  color: #6e7191;
+  color: #3A506B;
   font-weight: 500;
   margin-top: 2px;
 }
@@ -430,14 +430,14 @@
 /* Terms */
 .termsText {
   font-size: 0.8125rem;
-  color: #6e7191;
+  color: #3A506B;
   line-height: 1.5;
   text-align: center;
   margin-top: 2px;
 }
 
 .termsText a {
-  color: #6b46c1;
+  color: #1C2541;
   text-decoration: none;
   font-weight: 600;
 }
@@ -455,7 +455,7 @@
   border-radius: 8px;
   font-size: 0.9375rem;
   background: #ffffff;
-  color: #1e202c;
+  color: #0B132B;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   outline: none;
   appearance: none;
@@ -470,16 +470,16 @@
 }
 
 .selectField:focus {
-  border-color: #6b46c1;
-  box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.12);
+  border-color: #1C2541;
+  box-shadow: 0 0 0 3px rgba(28, 37, 65, 0.12);
 }
 
 /* Banners */
 .noticeBanner {
   padding: 12px 14px;
   border-radius: 8px;
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
+  background: #e6f7f7;
+  border: 1px solid #aee5e4;
   color: #5b21b6;
   font-size: 0.875rem;
   margin-bottom: 18px;

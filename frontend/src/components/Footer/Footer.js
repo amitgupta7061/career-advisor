@@ -13,10 +13,10 @@ export default function Footer() {
             <Link href="/" className={styles.footerLogo}>
               <div className={styles.logoIcon}>
                 <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-                  <circle cx="14" cy="14" r="10.5" stroke="#6b46c1" strokeWidth="2.2" />
-                  <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#6b46c1" />
+                  <circle cx="14" cy="14" r="10.5" stroke="#1C2541" strokeWidth="2.2" />
+                  <path d="M18.5 9.5L15.6 15.6L9.5 18.5L12.4 12.4L18.5 9.5Z" fill="#1C2541" />
                   <circle cx="14" cy="14" r="1.8" fill="#ffffff" />
-                  <circle cx="21.5" cy="6.5" r="2.2" fill="#d53f8c" />
+                  <circle cx="21.5" cy="6.5" r="2.2" fill="#5BC0BE" />
                 </svg>
               </div>
               <span className={styles.logoText}>MERI<span className={styles.logoHighlight}>DIAN</span></span>

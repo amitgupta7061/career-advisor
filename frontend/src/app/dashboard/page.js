@@ -278,7 +278,7 @@ export default function DashboardPage() {
                 </div>
               </Link>
               <div className={styles.statCard}>
-                <div className={styles.statIcon} style={{ background: "linear-gradient(135deg, #fce7f3, #fbcfe8)" }}>🎯</div>
+                <div className={styles.statIcon} style={{ background: "linear-gradient(135deg, #d5f2f1, #fbcfe8)" }}>🎯</div>
                 <div className={styles.statInfo}>
                   <span className={styles.statValue}>{loading ? "…" : dashboardData.roleCount}</span>
                   <span className={styles.statLabel}>Career Roles Catalog</span>
@@ -348,7 +348,7 @@ export default function DashboardPage() {
                 cy="56"
                 r={gaugeRadius}
                 fill="none"
-                stroke="#6b46c1"
+                stroke="#1C2541"
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={gaugeCircumference}
@@ -416,7 +416,7 @@ export default function DashboardPage() {
             </div>
           </Link>
           <Link href="/dashboard/opportunities" className={styles.statCard}>
-            <div className={styles.statIcon} style={{ background: "linear-gradient(135deg, #fce7f3, #fbcfe8)" }}>💼</div>
+            <div className={styles.statIcon} style={{ background: "linear-gradient(135deg, #d5f2f1, #fbcfe8)" }}>💼</div>
             <div className={styles.statInfo}>
               <span className={styles.statValue}>{loading ? "…" : dashboardData.opportunitiesCount}</span>
               <span className={styles.statLabel}>Live Opportunities</span>
@@ -478,8 +478,8 @@ export default function DashboardPage() {
                 <svg viewBox="0 0 360 150" style={{ width: "100%", height: "160px", overflow: "visible" }}>
                   <defs>
                     <linearGradient id="atsAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6b46c1" stopOpacity="0.24" />
-                      <stop offset="100%" stopColor="#6b46c1" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="#1C2541" stopOpacity="0.24" />
+                      <stop offset="100%" stopColor="#1C2541" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
                   {/* Grid lines */}
@@ -503,11 +503,11 @@ export default function DashboardPage() {
                     return (
                       <>
                         <path d={areaPath} fill="url(#atsAreaGrad)" />
-                        <polyline fill="none" stroke="#6b46c1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={polyPoints} />
+                        <polyline fill="none" stroke="#1C2541" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={polyPoints} />
                         {pts.map((p, idx) => (
                           <g key={idx}>
-                            <circle cx={p.x} cy={p.y} r="5" fill="#ffffff" stroke="#6b46c1" strokeWidth="2.5" />
-                            <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e202c">
+                            <circle cx={p.x} cy={p.y} r="5" fill="#ffffff" stroke="#1C2541" strokeWidth="2.5" />
+                            <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0B132B">
                               {p.score}%
                             </text>
                             <text x={p.x} y="140" textAnchor="middle" fontSize="10" fill="#64748b">
