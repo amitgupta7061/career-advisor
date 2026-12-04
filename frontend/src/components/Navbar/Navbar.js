@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./Navbar.module.css";
@@ -28,14 +28,37 @@ export default function Navbar() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
   const rawAuthUser = useSyncExternalStore(subscribeAuth, getAuthSnapshot, () => null);
   const authUser = rawAuthUser ? JSON.parse(rawAuthUser) : null;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setProfileOpen(false);
+    };
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
+
+  const userInitials = authUser?.firstName
+    ? `${authUser.firstName[0]}${authUser?.lastName ? authUser.lastName[0] : ""}`.toUpperCase()
+    : "U";
+  const userName = authUser?.firstName
+    ? `${authUser.firstName} ${authUser.lastName || ""}`.trim()
+    : "Account";
 
   const dashboardHref =
     authUser?.role === "admin"
@@ -51,6 +74,7 @@ export default function Navbar() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     window.dispatchEvent(new Event("meridian-auth-change"));
+    setProfileOpen(false);
     setMobileOpen(false);
     router.push("/");
   };
@@ -88,16 +112,46 @@ export default function Navbar() {
         <div className={styles.navActions}>
           {authUser ? (
             <>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={`btn btn-ghost ${styles.loginBtn}`}
-              >
-                Logout
-              </button>
               <Link href={dashboardHref} className={`btn btn-primary ${styles.signupBtn}`}>
                 Dashboard
               </Link>
+              <div className={styles.profileMenuWrap} ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className={styles.profileTrigger}
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
+                >
+                  <span className={styles.profileAvatar}>{userInitials}</span>
+                  <span>{authUser?.firstName || "Profile"}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                {profileOpen && (
+                  <div className={styles.profileDropdown} role="menu">
+                    <div className={styles.dropdownHeader}>
+                      <div className={styles.dropdownName}>{userName}</div>
+                      <div className={styles.dropdownRole}>{authUser?.role || "student"}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className={styles.dropdownItemDanger}
+                      role="menuitem"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>
