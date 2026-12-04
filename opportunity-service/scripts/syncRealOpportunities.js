@@ -5,12 +5,35 @@ const { neon } = require("@neondatabase/serverless");
 
 const KNOWN_SKILLS = [
   "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Express",
-  "Python", "Java", "C++", "Go", "Rust", "Ruby", "PHP", "SQL",
-  "PostgreSQL", "MySQL", "MongoDB", "Redis", "GraphQL", "REST API",
-  "AWS", "GCP", "Azure", "Docker", "Kubernetes", "Terraform", "CI/CD",
-  "Linux", "Git", "Tailwind CSS", "HTML5", "CSS3", "PyTorch",
-  "TensorFlow", "Machine Learning", "NLP", "LLM", "Data Structures",
-  "Algorithms", "Microservices", "System Design", "Figma", "Product Management",
+  "Python", "Java", "C++", "Go", "Rust", "Ruby", "Scala", "SQL",
+  "PostgreSQL", "MySQL", "MongoDB", "Redis", "Kafka", "Spark", "GraphQL",
+  "REST API", "AWS", "GCP", "Azure", "Docker", "Kubernetes", "Terraform",
+  "CI/CD", "Linux", "Git", "PyTorch", "TensorFlow", "Machine Learning",
+  "NLP", "LLM", "Data Structures", "Algorithms", "Microservices",
+  "System Design", "Distributed Systems", "Spring Boot", "Security",
+];
+
+const INDIA_LOCATION_REGEX =
+  /\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|gurugram|gurgaon|noida|chennai|delhi|kolkata|ahmedabad)\b/i;
+
+const TECH_TITLE_REGEX =
+  /\b(software|engineer|developer|sde|data\s+scientist|data\s+engineer|data\s+analyst|cloud|devops|ai|ml|machine\s+learning|frontend|front-end|backend|back-end|full.?stack|product\s+manager|qa|security|sre|architect|ios|android|intern|systems|platform)\b/i;
+
+const GREENHOUSE_COMPANIES = [
+  { name: "Stripe", slug: "stripe" },
+  { name: "Databricks", slug: "databricks" },
+  { name: "MongoDB", slug: "mongodb" },
+  { name: "Razorpay", slug: "razorpaysoftwareprivatelimited" },
+  { name: "Rubrik", slug: "rubrik" },
+  { name: "Cloudflare", slug: "cloudflare" },
+  { name: "Elastic", slug: "elastic" },
+  { name: "Confluent", slug: "confluent" },
+  { name: "Harness", slug: "harness" },
+  { name: "Cohesity", slug: "cohesity" },
+  { name: "GitLab", slug: "gitlab" },
+  { name: "Airbnb", slug: "airbnb" },
+  { name: "Coinbase", slug: "coinbase" },
+  { name: "Twilio", slug: "twilio" },
 ];
 
 function stripHtml(html = "") {
@@ -26,32 +49,28 @@ function stripHtml(html = "") {
     .trim();
 }
 
-function extractSkills(rawTags = [], text = "") {
+function extractSkills(text = "") {
   const lower = text.toLowerCase();
-  const found = new Set();
-
-  for (const tag of rawTags) {
-    if (typeof tag === "string" && tag.trim().length > 1 && tag.trim().length <= 32) {
-      found.add(tag.trim());
-    }
-  }
-
+  const found = [];
   for (const skill of KNOWN_SKILLS) {
     const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
     if (regex.test(lower)) {
-      found.add(skill);
+      found.push(skill);
     }
+    if (found.length >= 8) break;
   }
-
-  return Array.from(found).slice(0, 8);
+  return found.length > 0 ? found : ["Data Structures", "Algorithms", "System Design", "Git"];
 }
 
 function inferExperienceLevel(title = "") {
   const lower = title.toLowerCase();
-  if (/\b(intern|internship|trainee|apprentice)\b/.test(lower)) return "fresher";
-  if (/\b(junior|jr\.?|entry|associate|graduate)\b/.test(lower)) return "entry_level";
-  if (/\b(senior|sr\.?|staff|principal|lead|manager|director)\b/.test(lower)) return "mid_senior";
+  if (/\b(intern|internship|university\s+grad|new\s+grad|fresher|trainee|apprentice)\b/.test(lower)) {
+    return "fresher";
+  }
+  if (/\b(senior|sr\.?|staff|principal|lead|manager|director|architect|iii|iv)\b/.test(lower)) {
+    return "mid_senior";
+  }
   return "entry_level";
 }
 
@@ -59,64 +78,129 @@ function inferOpportunityType(title = "") {
   return /\b(intern|internship)\b/i.test(title) ? "internship" : "job";
 }
 
-function isTechRole(title = "") {
-  const lower = title.toLowerCase();
-  return /\b(software|engineer|developer|data\s+scientist|data\s+engineer|data\s+analyst|cloud|devops|ai|ml|machine learning|frontend|front-end|backend|back-end|full.?stack|product\s+manager|qa|security|sre|architect|ios|android|web\s+developer|intern|programmer)\b/.test(
-    lower
-  );
-}
-
-async function fetchRemotiveJobs() {
-  const res = await fetch("https://remotive.com/api/remote-jobs?category=software-dev");
-  if (!res.ok) throw new Error(`Remotive HTTP ${res.status}`);
+async function fetchAmazonIndia() {
+  const url =
+    "https://www.amazon.jobs/en/search.json?country=IND&category[]=software-development&result_limit=15";
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!res.ok) throw new Error(`Amazon HTTP ${res.status}`);
   const data = await res.json();
   const jobs = Array.isArray(data.jobs) ? data.jobs : [];
 
   return jobs
-    .filter((j) => isTechRole(j.title, j.category, j.tags || []))
-    .slice(0, 30)
+    .filter((j) => TECH_TITLE_REGEX.test(j.title || ""))
     .map((j) => {
-      const cleanDesc = stripHtml(j.description || "").slice(0, 500);
+      const desc = stripHtml(j.description_short || j.basic_qualifications || "").slice(0, 500);
+      const loc = j.normalized_location || j.city || "Bengaluru / Hyderabad, India";
       return {
         title: (j.title || "").trim().slice(0, 250),
-        company: (j.company_name || "Unknown Company").trim().slice(0, 250),
-        company_logo: j.company_logo || null,
+        company: "Amazon",
+        company_logo: null,
         opportunity_type: inferOpportunityType(j.title),
-        location: (j.candidate_required_location || "Remote").trim().slice(0, 145),
-        is_remote: true,
+        location: loc.slice(0, 145),
+        is_remote: /remote|virtual/i.test(loc),
         experience_level: inferExperienceLevel(j.title),
-        stipend_or_ctc: j.salary && j.salary.trim() ? j.salary.trim().slice(0, 95) : "Competitive / Market",
-        description: cleanDesc || `${j.title} at ${j.company_name}`,
-        required_skills: extractSkills(j.tags || [], `${j.title} ${cleanDesc}`),
-        apply_url: j.url,
+        stipend_or_ctc: "Competitive / Market (INR)",
+        description: desc || `${j.title} at Amazon India`,
+        required_skills: extractSkills(`${j.title} ${j.basic_qualifications || ""} ${desc}`),
+        apply_url: j.job_path ? `https://www.amazon.jobs${j.job_path}` : "https://www.amazon.jobs",
         deadline: null,
       };
     });
 }
 
-async function fetchArbeitnowJobs() {
-  const res = await fetch("https://www.arbeitnow.com/api/job-board-api");
-  if (!res.ok) throw new Error(`Arbeitnow HTTP ${res.status}`);
-  const payload = await res.json();
-  const jobs = Array.isArray(payload.data) ? payload.data : [];
+async function fetchAtlassianIndia() {
+  const res = await fetch("https://www.atlassian.com/endpoint/careers/listings", {
+    headers: { "User-Agent": "Mozilla/5.0" },
+  });
+  if (!res.ok) throw new Error(`Atlassian HTTP ${res.status}`);
+  const jobs = await res.json();
+  if (!Array.isArray(jobs)) return [];
 
   return jobs
-    .filter((j) => isTechRole(j.title, "", j.tags || []))
-    .slice(0, 30)
+    .filter((j) => {
+      const locStr = JSON.stringify(j.locations || "");
+      return INDIA_LOCATION_REGEX.test(locStr) && TECH_TITLE_REGEX.test(j.title || "");
+    })
+    .slice(0, 5)
     .map((j) => {
-      const cleanDesc = stripHtml(j.description || "").slice(0, 500);
+      const loc = Array.isArray(j.locations) && j.locations.length > 0 ? j.locations[0] : "Bengaluru, India";
+      const desc = stripHtml(j.overview || j.responsibilities || "").slice(0, 500);
       return {
         title: (j.title || "").trim().slice(0, 250),
-        company: (j.company_name || "Unknown Company").trim().slice(0, 250),
+        company: "Atlassian",
         company_logo: null,
         opportunity_type: inferOpportunityType(j.title),
-        location: (j.location || (j.remote ? "Remote" : "Europe / Hybrid")).trim().slice(0, 145),
-        is_remote: Boolean(j.remote),
+        location: String(loc).slice(0, 145),
+        is_remote: /remote/i.test(String(loc)),
         experience_level: inferExperienceLevel(j.title),
-        stipend_or_ctc: "Competitive / Market",
-        description: cleanDesc || `${j.title} at ${j.company_name}`,
-        required_skills: extractSkills(j.tags || [], `${j.title} ${cleanDesc}`),
-        apply_url: j.url,
+        stipend_or_ctc: "Competitive / Market (INR)",
+        description: desc || `${j.title} at Atlassian India`,
+        required_skills: extractSkills(`${j.title} ${desc}`),
+        apply_url: j.applyUrl || "https://www.atlassian.com/company/careers",
+        deadline: null,
+      };
+    });
+}
+
+async function fetchGreenhouseCompanyIndia({ name, slug }) {
+  const url = `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`;
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!res.ok) throw new Error(`${name} Greenhouse HTTP ${res.status}`);
+  const data = await res.json();
+  const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+
+  return jobs
+    .filter((j) => {
+      const loc = j.location?.name || "";
+      return INDIA_LOCATION_REGEX.test(loc) && TECH_TITLE_REGEX.test(j.title || "");
+    })
+    .slice(0, 4)
+    .map((j) => {
+      const desc = stripHtml(j.content || "").slice(0, 500);
+      const loc = (j.location?.name || "India").trim();
+      return {
+        title: (j.title || "").trim().slice(0, 250),
+        company: name,
+        company_logo: null,
+        opportunity_type: inferOpportunityType(j.title),
+        location: loc.slice(0, 145),
+        is_remote: /remote/i.test(loc),
+        experience_level: inferExperienceLevel(j.title),
+        stipend_or_ctc: "Competitive / Market (INR)",
+        description: desc || `${j.title} at ${name} (${loc})`,
+        required_skills: extractSkills(`${j.title} ${desc}`),
+        apply_url: j.absolute_url,
+        deadline: null,
+      };
+    });
+}
+
+async function fetchCredIndia() {
+  const res = await fetch("https://api.lever.co/v0/postings/cred", {
+    headers: { "User-Agent": "Mozilla/5.0" },
+  });
+  if (!res.ok) throw new Error(`CRED HTTP ${res.status}`);
+  const jobs = await res.json();
+  if (!Array.isArray(jobs)) return [];
+
+  return jobs
+    .filter((j) => TECH_TITLE_REGEX.test(j.text || ""))
+    .slice(0, 4)
+    .map((j) => {
+      const loc = j.categories?.location || "Bengaluru, India";
+      const desc = stripHtml(j.descriptionPlain || j.description || "").slice(0, 500);
+      return {
+        title: (j.text || "").trim().slice(0, 250),
+        company: "CRED",
+        company_logo: null,
+        opportunity_type: inferOpportunityType(j.text),
+        location: loc.slice(0, 145),
+        is_remote: /remote/i.test(loc),
+        experience_level: inferExperienceLevel(j.text),
+        stipend_or_ctc: "Competitive / Market (INR)",
+        description: desc || `${j.text} at CRED`,
+        required_skills: extractSkills(`${j.text} ${desc}`),
+        apply_url: j.hostedUrl,
         deadline: null,
       };
     });
@@ -127,44 +211,51 @@ async function syncRealOpportunities() {
     throw new Error("DATABASE_URL is not configured in .env");
   }
 
-  console.log("🌐 Fetching real tech job opportunities from live public job boards...");
-  const settled = await Promise.allSettled([
-    fetchRemotiveJobs(),
-    fetchArbeitnowJobs(),
-  ]);
+  console.log("🌐 Fetching real Indian tech opportunities from official company boards...");
+  const tasks = [
+    fetchAmazonIndia(),
+    fetchAtlassianIndia(),
+    fetchCredIndia(),
+    ...GREENHOUSE_COMPANIES.map((c) => fetchGreenhouseCompanyIndia(c)),
+  ];
 
-  const combined = [];
+  const settled = await Promise.allSettled(tasks);
+  const perCompanyBuckets = [];
+
   for (const r of settled) {
-    if (r.status === "fulfilled") {
-      combined.push(...r.value);
-    } else {
+    if (r.status === "fulfilled" && r.value.length > 0) {
+      perCompanyBuckets.push(r.value);
+    } else if (r.status === "rejected") {
       console.warn("⚠️ Source warning:", r.reason.message);
     }
   }
 
-  // Deduplicate by company so we get 25-30 diverse companies
-  const byCompany = new Map();
-  for (const item of combined) {
-    if (!item.title || !item.company || !item.apply_url) continue;
-    const companyKey = item.company.toLowerCase().trim();
-    if (!byCompany.has(companyKey)) {
-      byCompany.set(companyKey, item);
+  // Round-robin across companies (up to 3 roles per company) to get 25-30 diverse roles
+  const selected = [];
+  const seenKeys = new Set();
+  for (let round = 0; round < 3 && selected.length < 30; round++) {
+    for (const bucket of perCompanyBuckets) {
+      if (selected.length >= 30) break;
+      const item = bucket[round];
+      if (!item || !item.apply_url) continue;
+      const key = `${item.company}::${item.title}`.toLowerCase();
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key);
+        selected.push(item);
+      }
     }
-    if (byCompany.size >= 28) break;
   }
 
-  const realOpportunities = Array.from(byCompany.values());
-  if (realOpportunities.length < 15) {
-    throw new Error(`Expected at least 15 real opportunities, got ${realOpportunities.length}. Aborting DB replace.`);
+  if (selected.length < 15) {
+    throw new Error(`Expected at least 15 real Indian opportunities, got ${selected.length}.`);
   }
 
   const sql = neon(process.env.DATABASE_URL);
-  console.log(`🧹 Removing dummy opportunities and inserting ${realOpportunities.length} real opportunities...`);
+  console.log(`🧹 Replacing existing rows with ${selected.length} real Indian tech opportunities...`);
 
   await sql`DELETE FROM opportunities`;
 
-  for (const opp of realOpportunities) {
-    const skills = opp.required_skills.length > 0 ? opp.required_skills : ["Software Engineering", "Problem Solving"];
+  for (const opp of selected) {
     await sql`
       INSERT INTO opportunities (
         title, company, company_logo, opportunity_type, location, is_remote,
@@ -172,14 +263,15 @@ async function syncRealOpportunities() {
       ) VALUES (
         ${opp.title}, ${opp.company}, ${opp.company_logo}, ${opp.opportunity_type},
         ${opp.location}, ${opp.is_remote}, ${opp.experience_level},
-        ${opp.stipend_or_ctc}, ${opp.description}, ${skills}, ${opp.apply_url}, ${opp.deadline}
+        ${opp.stipend_or_ctc}, ${opp.description}, ${opp.required_skills}, ${opp.apply_url}, ${opp.deadline}
       )
     `;
   }
 
-  console.log(`✅ Successfully synced ${realOpportunities.length} real opportunities from ${realOpportunities.length} companies!`);
-  for (const opp of realOpportunities.slice(0, 10)) {
-    console.log(`   - [${opp.company}] ${opp.title} (${opp.location}) -> ${opp.apply_url}`);
+  const companiesCount = new Set(selected.map((o) => o.company)).size;
+  console.log(`✅ Synced ${selected.length} real Indian opportunities across ${companiesCount} companies!`);
+  for (const opp of selected) {
+    console.log(`   - [${opp.company}] ${opp.title} (${opp.experience_level}, ${opp.location})`);
   }
 }
 
