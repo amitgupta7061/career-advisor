@@ -69,17 +69,17 @@
   --neutral-900: #0f172a;
   --neutral-950: #020617;
 
-  /* Surfaces & Semantic Backgrounds */
-  --surface-primary: #ffffff;
-  --surface-secondary: #f4f7fa;
-  --surface-tertiary: #e9eff5;
-  --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.92);
-  --surface-glass-border: rgba(226, 232, 240, 0.9);
-  --bg-card: #ffffff;
-  --bg-card-hover: #f9fbfd;
-  --bg-secondary: #f4f7fa;
-  --bg-subtle: #e9eff5;
+  /* Surfaces & Semantic Backgrounds - Soft Cool Slate (Reduced Glare) */
+  --surface-primary: #EAF0F6;
+  --surface-secondary: #E1E9F2;
+  --surface-tertiary: #D7E2EE;
+  --surface-elevated: #F8FAFC;
+  --surface-glass: rgba(244, 247, 250, 0.94);
+  --surface-glass-border: rgba(213, 224, 236, 0.95);
+  --bg-card: #F8FAFC;
+  --bg-card-hover: #F1F5F9;
+  --bg-secondary: #E1E9F2;
+  --bg-subtle: #D7E2EE;
 
   /* Text Colors */
   --text-primary: #0B132B;
@@ -91,9 +91,9 @@
   --text-link: #1C2541;
 
   /* Borders */
-  --border-light: #e2e8f0;
-  --border-default: #cbd5e1;
-  --border-color: #e2e8f0;
+  --border-light: #D5E0EC;
+  --border-default: #BFCFDF;
+  --border-color: #D5E0EC;
   --border-focus: #5BC0BE;
 
   /* Gradients */

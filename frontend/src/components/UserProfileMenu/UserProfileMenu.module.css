@@ -7,7 +7,7 @@
   align-items: center;
   gap: 10px;
   padding: 5px 14px 5px 6px;
-  background: #ffffff;
+  background: #F4F7FA;
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
   box-shadow: var(--shadow-xs);
@@ -54,7 +54,7 @@
   top: calc(100% + 8px);
   right: 0;
   min-width: 210px;
-  background: #ffffff;
+  background: #F4F7FA;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   box-shadow: 0 12px 28px rgba(11, 19, 43, 0.12);

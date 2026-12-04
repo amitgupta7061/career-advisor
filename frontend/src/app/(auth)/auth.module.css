@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1.05fr;
-  background: #ffffff;
+  background: #EAF0F6;
 }
 
 /* Left Panel - Form Side */
@@ -125,10 +125,10 @@
   width: 100%;
   padding: 11px 14px;
   padding-left: 42px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #D5E0EC;
   border-radius: 8px;
   font-size: 0.9375rem;
-  background: #ffffff;
+  background: #EAF0F6;
   color: #0B132B;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   outline: none;
@@ -141,7 +141,7 @@
 
 .inputField:focus {
   border-color: #1C2541;
-  background: #ffffff;
+  background: #EAF0F6;
   box-shadow: 0 0 0 3px rgba(28, 37, 65, 0.12);
 }
 
@@ -239,7 +239,7 @@
   margin-top: 2px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f4f7fa;
+  background: #E1E9F2;
   border: 1px dashed #82d4d2;
 }
 
@@ -261,8 +261,8 @@
 .devQuickBtn {
   padding: 7px 10px;
   border-radius: 7px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
+  border: 1px solid #D5E0EC;
+  background: #EAF0F6;
   color: #0B132B;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -318,9 +318,9 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #D5E0EC;
   border-radius: 8px;
-  background: #ffffff;
+  background: #EAF0F6;
   font-size: 0.875rem;
   font-weight: 600;
   color: #0B132B;
@@ -331,7 +331,7 @@
 
 .socialBtn:hover {
   border-color: #cbd5e1;
-  background: #f4f7fa;
+  background: #E1E9F2;
 }
 
 .socialIcon {
@@ -345,7 +345,7 @@
 /* Right Panel - Papers-style Visual Side */
 .authVisualPanel {
   position: relative;
-  background: #f4f7fa;
+  background: #E1E9F2;
   border-left: 1px solid #eaecf0;
   display: flex;
   align-items: center;
@@ -372,8 +372,8 @@
 }
 
 .visualCard {
-  background: #ffffff;
-  border: 1px solid #eaecf0;
+  background: #EAF0F6;
+  border: 1px solid #D5E0EC;
   border-radius: 16px;
   padding: 28px 24px 22px;
   box-shadow: 0 12px 32px rgba(30, 32, 44, 0.06);
@@ -404,8 +404,8 @@
 }
 
 .visualStat {
-  background: #ffffff;
-  border: 1px solid #eaecf0;
+  background: #EAF0F6;
+  border: 1px solid #D5E0EC;
   border-radius: 10px;
   padding: 12px 8px;
   display: flex;
@@ -451,10 +451,10 @@
   width: 100%;
   padding: 11px 14px;
   padding-left: 42px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #D5E0EC;
   border-radius: 8px;
   font-size: 0.9375rem;
-  background: #ffffff;
+  background: #EAF0F6;
   color: #0B132B;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   outline: none;
