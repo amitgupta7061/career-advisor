@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "../dashboard/dashboard.module.css";
 import AdminSidebar from "@/components/AdminSidebar/AdminSidebar";
+import UserProfileMenu from "@/components/UserProfileMenu/UserProfileMenu";
 import { api } from "@/lib/api";
 
 export default function AdminOverviewPage() {
@@ -51,10 +52,8 @@ export default function AdminOverviewPage() {
             </p>
           </div>
           <div className={styles.topBarActions}>
-            <span className="badge badge-primary">🛡️ Platform Admin</span>
-            <button onClick={handleLogout} className="btn btn-outline btn-sm">
-              Log Out ↪
-            </button>
+            <span className="badge badge-primary">Platform Admin</span>
+            <UserProfileMenu user={{ firstName: "Platform", lastName: "Admin", role: "admin" }} fallbackName="Admin" />
           </div>
         </header>
 

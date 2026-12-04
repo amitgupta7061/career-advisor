@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./dashboard.module.css";
 import DashboardSidebar from "@/components/DashboardSidebar/DashboardSidebar";
+import UserProfileMenu from "@/components/UserProfileMenu/UserProfileMenu";
 import { api } from "@/lib/api";
 
 export default function DashboardPage() {
@@ -234,17 +235,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className={styles.topBarActions}>
-            <div className={styles.userBadge}>
-              <div className={styles.avatar}>{initials}</div>
-              <span className={styles.userName}>{fullName}</span>
-            </div>
-            <button
-              onClick={handleLogout}
-              className="btn btn-outline btn-sm"
-              title="Log out of your account"
-            >
-              Log Out ↪
-            </button>
+            <UserProfileMenu user={user} fallbackName="Student" />
           </div>
         </header>
 
