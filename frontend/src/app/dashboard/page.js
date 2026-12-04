@@ -23,6 +23,11 @@ export default function DashboardPage() {
     opportunitiesCount: 0,
     opportunitiesList: [],
     resumeScore: null,
+    resumeHistory: [],
+    readinessScore: null,
+    roadmapProgress: 0,
+    activeRoadmapsCount: 0,
+    mentorFeedback: [],
   });
   const isAdmin = user?.role === "admin";
 
@@ -65,6 +70,8 @@ export default function DashboardPage() {
           api.getOpportunities(),
           api.getResumeHistory(),
           api.getMyMentorFeedback(),
+          api.getReadiness(),
+          api.getUserRoadmaps(),
         ]);
         if (!isCurrent) return;
 
@@ -112,12 +119,34 @@ export default function DashboardPage() {
           return rankA - rankB;
         });
 
+        const resumeHist = results[4].status === "fulfilled" ? results[4].value.data || [] : [];
+        const readinessVal =
+          results[6].status === "fulfilled"
+            ? results[6].value.data?.overallScore ??
+              results[6].value.data?.readinessScore ??
+              null
+            : null;
+        const roadmaps = results[7].status === "fulfilled" ? results[7].value.data || [] : [];
+        const avgRoadmapPct =
+          roadmaps.length > 0
+            ? Math.round(
+                roadmaps.reduce((acc, rm) => acc + Number(rm.progress_percentage || 0), 0) /
+                  roadmaps.length
+              )
+            : 0;
+        const oppsData = results[3].status === "fulfilled" ? results[3].value.data || [] : [];
+
         setDashboardData({
           roleCount: results[0].status === "fulfilled" ? (results[0].value.data || []).length : 0,
           recommendations: normalizedRecs,
           skillGaps: uniqueGaps,
-          opportunitiesCount: results[3].status === "fulfilled" ? results[3].value.count || 0 : 0,
-          resumeScore: results[4].status === "fulfilled" ? results[4].value.data?.[0]?.ats_score ?? null : null,
+          opportunitiesCount: results[3].status === "fulfilled" ? results[3].value.count || oppsData.length || 0 : 0,
+          opportunitiesList: oppsData,
+          resumeScore: resumeHist[0]?.ats_score ?? null,
+          resumeHistory: resumeHist,
+          readinessScore: readinessVal,
+          roadmapProgress: avgRoadmapPct,
+          activeRoadmapsCount: roadmaps.length,
           mentorFeedback: results[5].status === "fulfilled" ? results[5].value.data || [] : [],
         });
       } finally {
@@ -145,7 +174,48 @@ export default function DashboardPage() {
   const fullName = user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Student";
   const initials = user?.firstName
     ? `${user.firstName[0]}${user?.lastName ? user.lastName[0] : ""}`.toUpperCase()
-    : "PF";
+    : "MD";
+
+  const topMatch = dashboardData.recommendations[0]?.matchScore ?? 0;
+  const computedReadiness =
+    dashboardData.readinessScore !== null
+      ? Math.round(Number(dashboardData.readinessScore))
+      : Math.round(
+          ((topMatch || 45) * 0.4 +
+            (dashboardData.resumeScore ?? 50) * 0.35 +
+            (dashboardData.roadmapProgress || 25) * 0.25)
+        );
+  const gaugeRadius = 44;
+  const gaugeCircumference = 2 * Math.PI * gaugeRadius;
+  const gaugeOffset =
+    gaugeCircumference - (Math.min(100, Math.max(0, computedReadiness)) / 100) * gaugeCircumference;
+
+  // Skill gap distribution for Donut chart
+  const gapCounts = (dashboardData.skillGaps || []).reduce(
+    (acc, g) => {
+      const p = (g.priority || "medium").toLowerCase();
+      if (p === "critical" || p === "high") acc.high += 1;
+      else if (p === "low") acc.low += 1;
+      else acc.medium += 1;
+      return acc;
+    },
+    { high: 0, medium: 0, low: 0 }
+  );
+  const totalGaps = gapCounts.high + gapCounts.medium + gapCounts.low;
+  const donutRadius = 38;
+  const donutCirc = 2 * Math.PI * donutRadius;
+  const highDash = totalGaps > 0 ? (gapCounts.high / totalGaps) * donutCirc : 0;
+  const medDash = totalGaps > 0 ? (gapCounts.medium / totalGaps) * donutCirc : 0;
+  const lowDash = totalGaps > 0 ? (gapCounts.low / totalGaps) * donutCirc : 0;
+
+  // Resume ATS trend points (chronological)
+  const atsTrend = [...(dashboardData.resumeHistory || [])]
+    .slice(0, 6)
+    .reverse()
+    .map((item, idx) => ({
+      label: item.target_role ? item.target_role.split(" ")[0] : `Scan ${idx + 1}`,
+      score: Math.min(100, Math.max(0, Number(item.ats_score || 0))),
+    }));
 
   return (
     <div className={styles.dashboard}>
@@ -268,6 +338,58 @@ export default function DashboardPage() {
           </>
         ) : (
           <>
+        {/* Career Readiness Hero Card */}
+        <section className={styles.readinessHero} aria-label="Career Readiness Summary">
+          <div className={styles.gaugeWrap}>
+            <svg width="112" height="112" viewBox="0 0 112 112" style={{ transform: "rotate(-90deg)" }}>
+              <circle cx="56" cy="56" r={gaugeRadius} fill="none" stroke="#eef0f6" strokeWidth="10" />
+              <circle
+                cx="56"
+                cy="56"
+                r={gaugeRadius}
+                fill="none"
+                stroke="#6b46c1"
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={gaugeCircumference}
+                strokeDashoffset={loading ? gaugeCircumference : gaugeOffset}
+                style={{ transition: "stroke-dashoffset 0.7s ease" }}
+              />
+            </svg>
+            <div className={styles.gaugeCenter}>
+              <span className={styles.gaugeValue}>{loading ? "…" : `${computedReadiness}%`}</span>
+              <span className={styles.gaugeSub}>Ready</span>
+            </div>
+          </div>
+
+          <div className={styles.readinessMeta}>
+            <h2>Career Readiness Snapshot</h2>
+            <p>
+              Your composite readiness combines your top career role alignment, latest Resume ATS score, and active learning roadmap progress.
+            </p>
+            <div className={styles.readinessPills}>
+              <span className={styles.readinessPill}>
+                Top Role Match: <strong>{topMatch ? `${topMatch}%` : "Pending"}</strong>
+              </span>
+              <span className={styles.readinessPill}>
+                ATS Score: <strong>{dashboardData.resumeScore !== null ? `${dashboardData.resumeScore}%` : "Not scanned"}</strong>
+              </span>
+              <span className={styles.readinessPill}>
+                Roadmap Progress: <strong>{dashboardData.roadmapProgress}%</strong> ({dashboardData.activeRoadmapsCount} active)
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.quickActionsCol}>
+            <Link href="/dashboard/resume" className="btn btn-primary btn-sm">
+              Scan Resume →
+            </Link>
+            <Link href="/dashboard/careers" className="btn btn-outline btn-sm">
+              Explore Careers
+            </Link>
+          </div>
+        </section>
+
         {/* Stats Grid */}
         <section className={styles.statsGrid} aria-label="Key Dashboard Metrics">
           <Link href="/dashboard/careers" className={styles.statCard}>
@@ -300,6 +422,148 @@ export default function DashboardPage() {
               <span className={styles.statLabel}>Live Opportunities</span>
             </div>
           </Link>
+        </section>
+
+        {/* Analytics & Graphs Row */}
+        <section className={styles.chartsGrid} aria-label="Career & Resume Analytics">
+          {/* Graph 1: Career Match Comparison Bar Chart */}
+          <div className={styles.contentCard}>
+            <div className={styles.cardHeader}>
+              <h2 className={styles.cardTitle}>Career Role Match (%)</h2>
+              <Link href="/dashboard/careers" className={styles.cardActionLink}>
+                All Roles →
+              </Link>
+            </div>
+            {loading ? (
+              <div className={styles.emptyState}>
+                <p className={styles.emptyStateText}>Loading role match chart…</p>
+              </div>
+            ) : dashboardData.recommendations.length > 0 ? (
+              <div className={styles.barChartList}>
+                {dashboardData.recommendations.slice(0, 5).map((rec) => (
+                  <div key={rec.roleId || rec.title} className={styles.barRow}>
+                    <div className={styles.barLabelRow}>
+                      <span className={styles.barTitle}>{rec.title}</span>
+                      <span className={styles.barPercent}>{rec.matchScore}%</span>
+                    </div>
+                    <div className={styles.barTrack}>
+                      <div className={styles.barFill} style={{ width: `${Math.min(100, rec.matchScore)}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.emptyState}>
+                <p className={styles.emptyStateText}>Add skills in your profile to plot role match percentages.</p>
+                <Link href="/dashboard/profile" className="btn btn-primary btn-sm">
+                  Add Skills
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Graph 2: Resume ATS Score Trend + Skill Gap Donut */}
+          <div className={styles.contentCard}>
+            <div className={styles.cardHeader}>
+              <h2 className={styles.cardTitle}>
+                {atsTrend.length >= 2 ? "Resume ATS Score Trend" : "Skill Gap Distribution"}
+              </h2>
+              <Link href={atsTrend.length >= 2 ? "/dashboard/resume" : "/dashboard/roadmap"} className={styles.cardActionLink}>
+                {atsTrend.length >= 2 ? "Run New Scan →" : "Open Roadmap →"}
+              </Link>
+            </div>
+
+            {atsTrend.length >= 2 ? (
+              <div>
+                <svg viewBox="0 0 360 150" style={{ width: "100%", height: "160px", overflow: "visible" }}>
+                  <defs>
+                    <linearGradient id="atsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6b46c1" stopOpacity="0.24" />
+                      <stop offset="100%" stopColor="#6b46c1" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  {/* Grid lines */}
+                  {[25, 50, 75, 100].map((val) => {
+                    const y = 120 - (val / 100) * 100;
+                    return (
+                      <g key={val}>
+                        <line x1="28" y1={y} x2="345" y2={y} stroke="#eaecf0" strokeDasharray="3 3" />
+                        <text x="0" y={y + 4} fontSize="10" fill="#94a3b8">{val}</text>
+                      </g>
+                    );
+                  })}
+                  {(() => {
+                    const pts = atsTrend.map((p, i) => {
+                      const x = 38 + (i * (300 / Math.max(1, atsTrend.length - 1)));
+                      const y = 120 - (p.score / 100) * 100;
+                      return { x, y, ...p };
+                    });
+                    const polyPoints = pts.map((p) => `${p.x},${p.y}`).join(" ");
+                    const areaPath = `M ${pts[0].x},120 L ${pts.map((p) => `${p.x},${p.y}`).join(" L ")} L ${pts[pts.length - 1].x},120 Z`;
+                    return (
+                      <>
+                        <path d={areaPath} fill="url(#atsAreaGrad)" />
+                        <polyline fill="none" stroke="#6b46c1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={polyPoints} />
+                        {pts.map((p, idx) => (
+                          <g key={idx}>
+                            <circle cx={p.x} cy={p.y} r="5" fill="#ffffff" stroke="#6b46c1" strokeWidth="2.5" />
+                            <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e202c">
+                              {p.score}%
+                            </text>
+                            <text x={p.x} y="140" textAnchor="middle" fontSize="10" fill="#64748b">
+                              {p.label}
+                            </text>
+                          </g>
+                        ))}
+                      </>
+                    );
+                  })()}
+                </svg>
+              </div>
+            ) : (
+              <div className={styles.donutLayout}>
+                <div style={{ position: "relative", width: "110px", height: "110px", flexShrink: 0 }}>
+                  <svg width="110" height="110" viewBox="0 0 110 110" style={{ transform: "rotate(-90deg)" }}>
+                    <circle cx="55" cy="55" r={donutRadius} fill="none" stroke="#eef0f6" strokeWidth="12" />
+                    {totalGaps > 0 && (
+                      <>
+                        <circle
+                          cx="55" cy="55" r={donutRadius} fill="none" stroke="#ef4444" strokeWidth="12"
+                          strokeDasharray={`${highDash} ${donutCirc}`} strokeDashoffset={0}
+                        />
+                        <circle
+                          cx="55" cy="55" r={donutRadius} fill="none" stroke="#f59e0b" strokeWidth="12"
+                          strokeDasharray={`${medDash} ${donutCirc}`} strokeDashoffset={-highDash}
+                        />
+                        <circle
+                          cx="55" cy="55" r={donutRadius} fill="none" stroke="#10b981" strokeWidth="12"
+                          strokeDasharray={`${lowDash} ${donutCirc}`} strokeDashoffset={-(highDash + medDash)}
+                        />
+                      </>
+                    )}
+                  </svg>
+                  <div className={styles.gaugeCenter}>
+                    <span className={styles.gaugeValue} style={{ fontSize: "1.25rem" }}>{totalGaps}</span>
+                    <span className={styles.gaugeSub}>Gaps</span>
+                  </div>
+                </div>
+                <div className={styles.donutLegend}>
+                  <div className={styles.legendItem}>
+                    <span className={styles.legendLeft}><span className={styles.legendDot} style={{ background: "#ef4444" }} />High / Critical</span>
+                    <strong>{gapCounts.high}</strong>
+                  </div>
+                  <div className={styles.legendItem}>
+                    <span className={styles.legendLeft}><span className={styles.legendDot} style={{ background: "#f59e0b" }} />Medium</span>
+                    <strong>{gapCounts.medium}</strong>
+                  </div>
+                  <div className={styles.legendItem}>
+                    <span className={styles.legendLeft}><span className={styles.legendDot} style={{ background: "#10b981" }} />Low</span>
+                    <strong>{gapCounts.low}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Content Grid */}
@@ -401,6 +665,40 @@ export default function DashboardPage() {
             </div>
           </div>
         </section>
+
+        {(dashboardData.opportunitiesList || []).length > 0 && (
+          <section style={{ marginTop: "24px" }}>
+            <div className={styles.contentCard}>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>Live Indian Tech Opportunities</h2>
+                <Link href="/dashboard/opportunities" className={styles.cardActionLink}>
+                  Browse All {dashboardData.opportunitiesCount} →
+                </Link>
+              </div>
+              <div className={styles.oppStripGrid}>
+                {dashboardData.opportunitiesList.slice(0, 3).map((opp) => (
+                  <div key={opp.id} className={styles.oppMiniCard}>
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary-600)" }}>{opp.company}</span>
+                        <span className="badge badge-primary">{opp.experience_level === "mid_senior" ? "Experienced" : "Entry / Intern"}</span>
+                      </div>
+                      <h3 style={{ fontSize: "0.9375rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "4px", lineHeight: 1.35 }}>
+                        {opp.title}
+                      </h3>
+                      <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+                        {opp.location}
+                      </p>
+                    </div>
+                    <Link href="/dashboard/opportunities" className="btn btn-outline btn-sm" style={{ width: "100%" }}>
+                      View &amp; Apply →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {(dashboardData.mentorFeedback || []).length > 0 && (
           <section style={{ marginTop: "24px" }}>
