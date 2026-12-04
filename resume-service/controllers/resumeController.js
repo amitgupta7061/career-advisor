@@ -17,7 +17,12 @@ const FALLBACK_ROLE_KEYWORDS = {
 /**
  * Shared validation, keyword lookup, AI/heuristic scoring, and DB persistence
  */
-async function runResumeAnalysis({ userId, resumeText, targetRole = "Full Stack Developer" }) {
+async function runResumeAnalysis({
+  userId,
+  resumeText,
+  targetRole = "Full Stack Developer",
+  analysisMode = "ai",
+}) {
   const sql = getDb();
 
   if (!resumeText || typeof resumeText !== "string" || resumeText.trim().length < 50) {
@@ -60,11 +65,12 @@ async function runResumeAnalysis({ userId, resumeText, targetRole = "Full Stack 
     targetKeywords = FALLBACK_ROLE_KEYWORDS[roleKey] || FALLBACK_ROLE_KEYWORDS["software engineer"];
   }
 
-  // 2. Execute multi-provider AI Analysis (Gemini -> OpenRouter -> Heuristic)
+  // 2. Execute selected ATS Analysis mode (AI Engine or Heuristic Algorithm)
   const { analysis, providerUsed, fallbackNotice } = await aiManager.analyzeResume(
     resumeText,
     targetRole,
-    targetKeywords
+    targetKeywords,
+    analysisMode
   );
 
   // 3. Save to database if student is logged in
@@ -149,8 +155,17 @@ async function extractTextFromFile(file) {
 async function analyzeResume(req, res) {
   try {
     const userId = req.user ? req.user.id : null;
-    const { resumeText, targetRole = "Full Stack Developer" } = req.body;
-    const result = await runResumeAnalysis({ userId, resumeText, targetRole });
+    const {
+      resumeText,
+      targetRole = "Full Stack Developer",
+      analysisMode = "ai",
+    } = req.body;
+    const result = await runResumeAnalysis({
+      userId,
+      resumeText,
+      targetRole,
+      analysisMode,
+    });
     res.json({ success: true, ...result });
   } catch (error) {
     console.error("Resume analysis error:", error);
@@ -176,6 +191,7 @@ async function analyzeResumeFile(req, res) {
 
     const userId = req.user ? req.user.id : null;
     const targetRole = req.body?.targetRole || "Full Stack Developer";
+    const analysisMode = req.body?.analysisMode || "ai";
     const extractedText = await extractTextFromFile(req.file);
 
     if (!extractedText || extractedText.length < 50) {
@@ -190,6 +206,7 @@ async function analyzeResumeFile(req, res) {
       userId,
       resumeText: extractedText,
       targetRole,
+      analysisMode,
     });
 
     res.json({

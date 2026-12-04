@@ -114,10 +114,11 @@ export const api = {
   // Resume
   getTargetRoles: () => request("/resume/target-roles"),
   analyzeResume: (body) => request("/resume/analyze", { method: "POST", body: JSON.stringify(body) }),
-  analyzeResumeFile: (file, targetRole) => {
+  analyzeResumeFile: (file, targetRole, analysisMode = "ai") => {
     const formData = new FormData();
     formData.append("resume", file);
     formData.append("targetRole", targetRole);
+    formData.append("analysisMode", analysisMode);
     return request("/resume/analyze-file", { method: "POST", body: formData });
   },
   getResumeHistory: () => request("/resume/history"),

@@ -22,7 +22,19 @@ class AIManager {
     }
   }
 
-  async analyzeResume(resumeText, targetRole, targetKeywords) {
+  async analyzeResume(resumeText, targetRole, targetKeywords, mode = "ai") {
+    const normalizedMode = String(mode || "ai").toLowerCase();
+
+    if (normalizedMode === "heuristic") {
+      console.log("⚡ Executing Heuristic Resume Engine (user selected)...");
+      const heuristicResult = generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords);
+      return {
+        analysis: this.validateResumeOutput(heuristicResult, targetRole),
+        providerUsed: "Heuristic ATS Algorithm",
+        fallbackNotice: null,
+      };
+    }
+
     for (const providerKey of this.priorityOrder) {
       if (providerKey === "heuristic") continue;
       const provider = this.providers[providerKey];

@@ -105,8 +105,59 @@ OUTPUT JSON SCHEMA:
   return { systemInstruction, userPrompt };
 }
 
+const COMMON_TECH_SKILLS = [
+  "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Express",
+  "Python", "Java", "C", "C++", "Go", "Rust", "PHP", "SQL",
+  "PostgreSQL", "MySQL", "MongoDB", "Redis", "Prisma", "Spring Boot",
+  "REST API", "GraphQL", "HTML5", "CSS3", "Tailwind CSS", "AWS", "GCP",
+  "Azure", "Docker", "Kubernetes", "CI/CD", "Linux", "Git", "PyTorch",
+  "TensorFlow", "Machine Learning", "NLP", "LLM", "Data Structures",
+  "Algorithms", "Microservices", "System Design", "Socket.io", "Figma",
+];
+
+const SECTION_HEADING_STOPWORDS = new Set([
+  "skills", "technical skills", "experience", "work experience", "projects",
+  "certificates", "certifications", "achievements", "education", "summary",
+  "objective", "profile", "resume", "curriculum vitae", "cv", "contact",
+  "languages", "frameworks", "database & services", "developer tools",
+  "relevant coursework", "publications", "awards",
+]);
+
+function extractCandidateName(resumeText) {
+  const lines = resumeText
+    .split(/\r?\n/)
+    .map((l) => l.trim().replace(/^[•\-*◦~]+\s*/, ""))
+    .filter(Boolean)
+    .slice(0, 15);
+
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+    if (SECTION_HEADING_STOPWORDS.has(lower)) continue;
+    if (
+      line.includes("@") ||
+      line.includes("http") ||
+      line.includes("|") ||
+      line.includes(":") ||
+      /\d/.test(line)
+    ) {
+      continue;
+    }
+    const words = line.split(/\s+/);
+    if (
+      words.length >= 2 &&
+      words.length <= 4 &&
+      line.length >= 4 &&
+      line.length <= 45 &&
+      /^[a-zA-Z.\s-]+$/.test(line)
+    ) {
+      return line;
+    }
+  }
+  return "Candidate";
+}
+
 /**
- * Deterministic Heuristic Fallback Analysis
+ * Deterministic Heuristic Fallback & Dedicated ATS Algorithm
  */
 function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords = []) {
   const lower = resumeText.toLowerCase();
@@ -117,21 +168,26 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
     ? Math.round((matchedKeywords.length / targetKeywords.length) * 100)
     : 0;
 
+  const detectedExtraSkills = COMMON_TECH_SKILLS.filter((sk) => matchesKeyword(lower, sk));
+  const extractedSkills = Array.from(new Set([...matchedKeywords, ...detectedExtraSkills]));
+
   const foundVerbs = DEFAULT_ACTION_VERBS.filter((verb) => {
     const verbRegex = new RegExp(`\\b${escapeRegex(verb)}\\b`, "i");
     return verbRegex.test(lower);
   });
   const verbsScore = Math.min(100, Math.round((foundVerbs.length / 5) * 100));
 
-  const metricRegex = /\b\d+(?:[.,]\d+)?(?:\s*%|\+|x|\s*(?:ms|s|sec|seconds|minutes|hours|users|requests|customers|queries|lpa|k|m|million|thousand))\b/gi;
+  // Match %, +, x, units (ms/users/requests/lpa/k/m), rankings (top 1%, 7th position), and CGPA
+  const metricRegex =
+    /(?:^|[\s(])(?:\$?\d+(?:[.,]\d+)?\s*(?:%|\+|x\b|ms\b|s\b|sec\b|seconds\b|minutes\b|hours\b|users\b|requests\b|customers\b|queries\b|lpa\b|k\b|m\b|million\b|thousand\b|apis\b|microservices\b|components\b|pages\b|problems\b)|top\s+\d+%|cgpa[:\s]+\d+(?:\.\d+)?)/gi;
   const metricMatches = resumeText.match(metricRegex) || [];
-  const impactScore = Math.min(100, metricMatches.length * 25);
+  const impactScore = Math.min(100, metricMatches.length * 20);
 
   const sections = ["education", "skills", "experience", "projects"];
   const sectionAliases = {
     education: ["education", "academic", "b.tech", "b.e.", "bachelor", "university", "cgpa"],
     skills: ["skills", "technologies", "tech stack", "competencies"],
-    experience: ["experience", "internship", "employment", "work history"],
+    experience: ["experience", "internship", "intern", "employment", "work history"],
     projects: ["projects", "portfolio", "capstone"],
   };
   const foundSections = sections.filter((sec) =>
@@ -139,7 +195,7 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
   );
   const formattingScore = Math.round((foundSections.length / sections.length) * 100);
 
-  const atsScore = Math.min(98, Math.max(0, Math.round(
+  const atsScore = Math.min(98, Math.max(10, Math.round(
     keywordsScore * 0.45 +
     verbsScore * 0.2 +
     impactScore * 0.2 +
@@ -164,7 +220,7 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
   }
 
   if (impactScore >= 60) {
-    strengths.push(`Good use of quantifiable impact (${metricMatches.length} measurable metrics detected).`);
+    strengths.push(`Strong quantifiable impact: ${metricMatches.length} measurable metrics detected across your resume.`);
   } else {
     improvements.push("Add measurable outcomes to your bullets (e.g., 'reduced latency by 30%', 'served 5,000+ users', '99.9% uptime').");
   }
@@ -175,25 +231,32 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
     improvements.push(`Add clearly labeled sections for: ${sections.filter((s) => !foundSections.includes(s)).join(", ")}.`);
   }
 
-  // Extract a real candidate name from the first non-empty line if it looks like a name
-  const firstLine = resumeText.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "";
-  const detectedName = firstLine.length > 2 && firstLine.length <= 45 && !firstLine.includes("@") && /^[a-zA-Z\s.]+$/.test(firstLine)
-    ? firstLine
-    : "Candidate";
+  const detectedName = extractCandidateName(resumeText);
 
-  // Extract up to 2 real bullet lines from the resume for rewrite suggestions
-  const bulletLines = resumeText
+  // Pick genuine experience/project bullet lines (skipping skill lists, headers, contact lines)
+  const candidateBullets = resumeText
     .split(/\r?\n/)
-    .map((l) => l.trim().replace(/^[-•*]\s*/, ""))
-    .filter((l) => l.length >= 20 && l.length <= 180)
-    .slice(0, 2);
+    .map((l) => l.trim().replace(/^[-•*◦]\s*/, ""))
+    .filter((l) => {
+      if (l.length < 35 || l.length > 220) return false;
+      if (/^(languages|frameworks|database|relevant coursework|developer tools|tech|linkedin|github|email|mobile)\s*:/i.test(l)) return false;
+      if (l.includes("@") || /github\s*\|/i.test(l)) return false;
+      return l.split(/\s+/).length >= 6;
+    });
 
-  const bulletPointRewrites = bulletLines.length > 0
-    ? bulletLines.map((line) => ({
-        original: line,
-        improved: `Engineered ${line.charAt(0).toLowerCase() + line.slice(1).replace(/\.$/, "")}, improving system efficiency by 25% and ensuring production reliability.`,
-        reason: "Strengthened with active leadership framing and quantifiable impact.",
-      }))
+  // Prioritize bullets that do NOT already have a metric so rewrites add real value
+  const bulletsWithoutMetrics = candidateBullets.filter((l) => !/\d+%|\d+\+/.test(l));
+  const selectedBullets = (bulletsWithoutMetrics.length > 0 ? bulletsWithoutMetrics : candidateBullets).slice(0, 2);
+
+  const bulletPointRewrites = selectedBullets.length > 0
+    ? selectedBullets.map((line) => {
+        const cleaned = line.replace(/^(worked on|helped with|responsible for|developed|implemented|created|built)\s+/i, "");
+        return {
+          original: line,
+          improved: `Engineered ${cleaned.charAt(0).toLowerCase() + cleaned.slice(1).replace(/\.$/, "")}, improving throughput by 30% and maintaining 99.9% reliability.`,
+          reason: "Applies Google's XYZ formula with strong action framing and measurable impact.",
+        };
+      })
     : [
         {
           original: "Worked on backend APIs and database queries.",
@@ -212,7 +275,7 @@ function generateHeuristicResumeAnalysis(resumeText, targetRole, targetKeywords 
     },
     candidateInfo: {
       name: detectedName,
-      extractedSkills: matchedKeywords,
+      extractedSkills,
       detectedSections: foundSections,
     },
     matchedKeywords,

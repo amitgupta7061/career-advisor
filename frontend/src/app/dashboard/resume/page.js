@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 export default function ResumePage() {
   const [targetRole, setTargetRole] = useState("Full Stack Developer");
   const [targetRolesList, setTargetRolesList] = useState([]);
+  const [analysisMode, setAnalysisMode] = useState("ai"); // "ai" | "heuristic"
   const [inputMode, setInputMode] = useState("file"); // "file" | "text"
   const [resumeFile, setResumeFile] = useState(null);
   const [dragActive, setDragActive] = useState(false);
@@ -72,7 +73,7 @@ export default function ResumePage() {
       setAnalyzing(true);
       setError("");
       try {
-        const response = await api.analyzeResumeFile(resumeFile, targetRole);
+        const response = await api.analyzeResumeFile(resumeFile, targetRole, analysisMode);
         if (response.success && response.data) {
           setResults(response.data);
           setAiProvider(response.providerUsed || "AI Resume Engine");
@@ -103,7 +104,7 @@ export default function ResumePage() {
     setAnalyzing(true);
     setError("");
     try {
-      const response = await api.analyzeResume({ resumeText, targetRole });
+      const response = await api.analyzeResume({ resumeText, targetRole, analysisMode });
       if (response.success && response.data) {
         setResults(response.data);
         setAiProvider(response.providerUsed || "AI Resume Engine");
@@ -274,6 +275,53 @@ export default function ResumePage() {
                     </>
                   )}
                 </select>
+              </div>
+
+              {/* Analysis Engine Selector: AI vs Heuristic */}
+              <div style={{ marginBottom: "16px" }}>
+                <label style={{ display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "8px" }}>
+                  Analysis Engine
+                </label>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <button
+                    type="button"
+                    onClick={() => setAnalysisMode("ai")}
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      border: analysisMode === "ai" ? "1.5px solid var(--primary-600)" : "1px solid var(--border-light)",
+                      background: analysisMode === "ai" ? "var(--primary-50)" : "#ffffff",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontSize: "0.875rem", fontWeight: 700, color: analysisMode === "ai" ? "var(--primary-700)" : "var(--text-primary)" }}>
+                      AI Engine
+                    </div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                      Gemini / OpenRouter deep review
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAnalysisMode("heuristic")}
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      border: analysisMode === "heuristic" ? "1.5px solid var(--primary-600)" : "1px solid var(--border-light)",
+                      background: analysisMode === "heuristic" ? "var(--primary-50)" : "#ffffff",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontSize: "0.875rem", fontWeight: 700, color: analysisMode === "heuristic" ? "var(--primary-700)" : "var(--text-primary)" }}>
+                      Heuristic Algorithm
+                    </div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                      Instant deterministic ATS score
+                    </div>
+                  </button>
+                </div>
               </div>
 
               {/* Mode Switcher: Upload File vs Paste Text */}
